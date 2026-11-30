@@ -1,0 +1,22 @@
+<div class="macadabre-creation-reset-preview">
+  <p>La réinitialisation efface les tirages et le brouillon de création. Les éléments cochés seront retirés de la fiche.</p>
+  {{#if legacy}}
+    <p>Cette ancienne création contient des données dont l’origine est inconnue. Cochez les éléments que vous souhaitez retirer.</p>
+  {{/if}}
+  {{#if fields}}
+    <fieldset>
+      <legend>Champs à rétablir</legend>
+      {{#each fields}}
+        <label><input type="checkbox" name="field.{{field}}" {{#if checked}}checked{{/if}}><span>{{label}} · {{value}}</span></label>
+      {{/each}}
+    </fieldset>
+  {{/if}}
+  {{#if items}}
+    <fieldset>
+      <legend>Objets à retirer</legend>
+      {{#each items}}
+        <label><input type="checkbox" name="item.{{id}}" {{#if checked}}checked{{/if}}><span>{{type}} · {{name}}</span></label>
+      {{/each}}
+    </fieldset>
+  {{/if}}
+</div>

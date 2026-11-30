@@ -1,0 +1,94 @@
+name: Foundry Catalog Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version déjà publiée dans GitHub Releases (ex. 1.0.0)"
+        required: true
+        type: string
+      mode:
+        description: "Validation ou publication dans le catalogue Foundry"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - publish
+
+permissions:
+  contents: read
+
+jobs:
+  register-foundry-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Vérifier les assets GitHub de la release
+        id: release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Indiquez le tag de version au format 1.0.0."
+            exit 1
+          fi
+
+          repo="https://github.com/ctotone/Macadabre"
+          base="$repo/releases/download/$VERSION"
+          manifest="$base/system.json"
+          download="$base/macadabre.zip"
+          curl --fail --location --silent --show-error --output system.json "$manifest"
+          curl --fail --location --silent --show-error --head "$download"
+          jq -e --arg version "$VERSION" --arg download "$download" \
+            --arg manifest "$repo/releases/latest/download/system.json" '
+              .id == "macadabre" and .title == "Macadabre" and
+              .version == $version and .download == $download and .manifest == $manifest and
+              .compatibility == {"minimum":"14","verified":"14","maximum":"14"}
+            ' system.json
+          printf 'manifest=%s\nnotes=%s\n' "$manifest" "$repo/releases/tag/$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Enregistrer la version dans le catalogue Foundry
+        env:
+          VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+          MANIFEST: ${{ steps.release.outputs.manifest }}
+          NOTES: ${{ steps.release.outputs.notes }}
+          FOUNDRY_RELEASE_TOKEN: ${{ secrets.FOUNDRY_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${FOUNDRY_RELEASE_TOKEN:-}" ]]; then
+            echo "Secret FOUNDRY_RELEASE_TOKEN absent."
+            exit 1
+          fi
+
+          case "$MODE" in
+            dry-run) dry_run=true ;;
+            publish) dry_run=false ;;
+            *) echo "Mode de publication inconnu." ; exit 1 ;;
+          esac
+
+          payload=$(jq -n --arg version "$VERSION" --arg manifest "$MANIFEST" \
+            --arg notes "$NOTES" --argjson dryRun "$dry_run" \
+            --slurpfile package system.json '
+              {
+                id: $package[0].id,
+                "dry-run": $dryRun,
+                release: {
+                  version: $version,
+                  manifest: $manifest,
+                  notes: $notes,
+                  compatibility: $package[0].compatibility
+                }
+              }
+            ')
+
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --header "Authorization: $FOUNDRY_RELEASE_TOKEN" \
+            --data "$payload" \
+            "https://foundryvtt.com/_api/packages/release_version/"

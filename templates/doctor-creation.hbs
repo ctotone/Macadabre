@@ -1,0 +1,111 @@
+<div class="macadabre-page macadabre-creation-page">
+  <div class="macadabre-creation-body">
+    <header class="macadabre-creation-identity">
+      <img src="{{portrait}}" alt="">
+      <div>
+        <input class="macadabre-creation-name" type="text" name="doctorName" value="{{actorName}}"
+               aria-label="Nom du Docteur" required pattern=".*\S.*">
+        <label class="macadabre-creation-replacement">
+          <input type="checkbox" name="replacement" {{#if replacement}}checked{{/if}} {{#if locked}}disabled{{/if}}>
+          Docteur de remplacement
+        </label>
+        {{#if replacement}}<p>Corps initial réduit de 1, sans équipement de départ.</p>{{/if}}
+      </div>
+    </header>
+
+    <section class="macadabre-characteristics macadabre-creation-characteristics" aria-label="Caractéristiques">
+      <h2>Caractéristiques</h2>
+      <dl class="macadabre-scores">
+        {{#each scores}}
+          <div class="macadabre-score">
+            <dt class="macadabre-score-label"><img src="{{icon}}" alt="">{{label}}</dt>
+            <dd class="macadabre-score-value">{{value}}</dd>
+          </div>
+        {{/each}}
+      </dl>
+    </section>
+
+    <div class="macadabre-creation-columns">
+      <div class="macadabre-creation-column">
+        <section aria-label="Tirages de création">
+          <h2>Tirages</h2>
+          <ul class="macadabre-creation-rolls">
+            {{#each rows}}
+              <li>
+                <button type="button" data-action="rollCreationDie" data-index="{{index}}"
+                        aria-label="{{#if die}}Relancer{{else}}Lancer{{/if}} le dé · {{label}}" {{#if @root.locked}}disabled{{/if}}>
+                  {{#if die}}{{die}}{{else}}<i class="fa-solid fa-dice-d6" aria-hidden="true"></i>{{/if}}
+                </button>
+                <div>
+                  <span class="macadabre-creation-roll-label">{{label}}</span>
+                  <div aria-live="polite">
+                    {{#if detail}}
+                      <details class="macadabre-creation-roll-detail">
+                        <summary><strong>{{#if existing}}{{existing}}{{else}}{{result}}{{/if}}</strong></summary>
+                        <p>{{detail}}</p>
+                      </details>
+                    {{else}}
+                      {{#if existing}}<strong>{{existing}}</strong>{{else}}
+                        {{#if result}}<strong>{{result}}</strong>{{else}}<span>—</span>{{/if}}
+                      {{/if}}
+                    {{/if}}
+                    {{#if existing}}{{#if result}}<small>Tirage {{result}} · champ déjà renseigné</small>{{/if}}{{/if}}
+                  </div>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        </section>
+
+      </div>
+
+      <div class="macadabre-creation-column macadabre-creation-additions" aria-label="Ajouts à la fiche">
+        {{#each groups}}
+          <section>
+            <h2>{{label}}</h2>
+            {{#if items}}
+              <ul>
+                {{#each items}}
+                  <li>
+                    {{#if system.description}}
+                      <details><summary>{{name}}</summary><p>{{system.description}}</p></details>
+                    {{else}}
+                      {{name}}
+                    {{/if}}
+                  </li>
+                {{/each}}
+              </ul>
+            {{else}}
+              <p>—</p>
+            {{/if}}
+          </section>
+        {{/each}}
+
+        {{#if animals}}
+          <fieldset class="macadabre-creation-animals" {{#if animalsLocked}}disabled{{/if}}>
+            <legend>Animaux dressés</legend>
+            <label>Animaux
+              <select name="animalKind">
+                {{#each animals.kinds}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+              </select>
+            </label>
+            <label>Répartition des 4 points
+              <select name="animalBody">
+                {{#each animals.splits}}
+                  <option value="{{body}}" {{#if selected}}selected{{/if}}>Corps {{body}} · Esprit {{mind}}</option>
+                {{/each}}
+              </select>
+            </label>
+          </fieldset>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+
+  {{#if ready}}
+    <footer class="macadabre-creation-footer">
+      {{#if locked}}<p>Reprendre l’application des tirages à la fiche.</p>{{/if}}
+      <button type="button" data-action="validateDoctor">Valider le Docteur</button>
+    </footer>
+  {{/if}}
+</div>

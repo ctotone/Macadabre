@@ -1,0 +1,132 @@
+<div class="macadabre-page{{#if ally}} is-ally{{/if}}" data-autosave>
+  <div class="macadabre-top">
+    <div class="macadabre-portrait-block">
+      {{#if editable}}
+        <button type="button" class="macadabre-portrait-window" data-action="editPortrait" aria-label="Changer le portrait de {{actorName}}">
+          <img src="{{portrait}}" alt="">
+        </button>
+        {{#unless ally}}
+          <button type="button" class="macadabre-doctor-death" data-action="declareDoctorDeath"
+                  aria-label="Déclarer la mort du Docteur" data-tooltip="Déclarer la mort du Docteur">
+            <img src="systems/macadabre/assets/fiche/icone-mort-docteur.webp" alt="">
+          </button>
+        {{/unless}}
+      {{else}}
+        <div class="macadabre-portrait-window">
+          <img src="{{portrait}}" alt="Portrait de {{actorName}}">
+        </div>
+      {{/if}}
+    </div>
+    <div class="macadabre-identity">
+      <div class="macadabre-fields">
+        <label class="macadabre-name">
+          <span class="macadabre-name-title">{{#if ally}}Nom{{else}}Docteur{{/if}}</span>
+          <input name="name" type="text" value="{{actorName}}" required>
+        </label>
+        <label>Sexe<input name="system.sex" type="text" value="{{system.sex}}"></label>
+        <label>Description<textarea name="system.description" rows="2">{{system.description}}</textarea></label>
+        <label>Signe particulier<textarea name="system.distinguishingMark" rows="2">{{system.distinguishingMark}}</textarea></label>
+        <label class="macadabre-doctor-field">Profil
+          <input name="system.profile" type="text" value="{{system.profile}}" {{#if ally}}disabled{{/if}}>
+        </label>
+        <label class="macadabre-doctor-field">Spécialisation
+          <input name="system.specialization" type="text" value="{{system.specialization}}" {{#if ally}}disabled{{/if}}>
+        </label>
+        {{#each tableFields}}
+          <div class="macadabre-table-field">
+            {{#if detail}}
+              <details class="macadabre-table-detail" name="{{@root.tableDetailGroup}}">
+                <summary aria-label="Afficher le détail de {{label}}"></summary>
+                <div class="macadabre-table-description">
+                  <strong>{{value}}</strong>
+                  <p>{{detail}}</p>
+                </div>
+              </details>
+            {{/if}}
+            <label><span>{{label}}</span><textarea name="system.{{field}}" rows="2">{{value}}</textarea></label>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+
+  <section class="macadabre-characteristics" aria-label="Caractéristiques">
+    <h2>Caractéristiques</h2>
+    <div class="macadabre-scores">
+      <div class="macadabre-score macadabre-score--soul">
+        {{#if editable}}
+          <button type="button" class="macadabre-score-label" data-action="rollSoul" aria-label="Faire un jet d’Âme">
+            <img src="systems/macadabre/assets/fiche/ame.webp" alt="">Âme
+          </button>
+        {{else}}
+          <span class="macadabre-score-label"><img src="systems/macadabre/assets/fiche/ame.webp" alt="">Âme</span>
+        {{/if}}
+        <span class="macadabre-score-value">
+          <input name="system.soul" type="number" step="1" value="{{system.soul}}" aria-label="Âme">
+        </span>
+      </div>
+      <div class="macadabre-score macadabre-score--body">
+        <span class="macadabre-score-label"><img src="systems/macadabre/assets/fiche/corps.webp" alt="">Corps</span>
+        <span class="macadabre-score-value">
+          <input name="system.body" type="number" step="1" value="{{system.body}}" aria-label="Corps actuel">
+        </span>
+        <label class="macadabre-body-max">Max
+          <input name="system.bodyMax" type="number" step="1" value="{{system.bodyMax}}" aria-label="Corps max">
+        </label>
+      </div>
+      <div class="macadabre-score macadabre-score--mind">
+        {{#if editable}}
+          <button type="button" class="macadabre-score-label" data-action="rollAction" aria-label="Faire un jet d’action">
+            <img src="systems/macadabre/assets/fiche/esprit.webp" alt="">Esprit
+          </button>
+        {{else}}
+          <span class="macadabre-score-label"><img src="systems/macadabre/assets/fiche/esprit.webp" alt="">Esprit</span>
+        {{/if}}
+        <span class="macadabre-score-value">
+          <input name="system.mind" type="number" step="1" value="{{system.mind}}" aria-label="Esprit">
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <div class="macadabre-lists">
+    {{#each groups}}
+      <section>
+        <header>
+          <h2>{{title}}</h2>
+          {{#if @root.editable}}
+            <button type="button" data-action="addEntry" data-type="{{type}}" aria-label="Ajouter une entrée à la rubrique {{title}}">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </button>
+          {{/if}}
+        </header>
+        <ul>
+          {{#each items}}
+            <li data-item-id="{{id}}">
+              <div class="macadabre-item-caption">
+                <button type="button" class="macadabre-item-name" data-action="openEntry">{{name}}</button>
+                {{#if description}}
+                  <button type="button" class="macadabre-item-help" aria-label="Description de {{name}}"
+                          data-tooltip-text="{{description}}" data-tooltip-direction="UP"
+                          data-tooltip-class="macadabre-item-description-tooltip">?</button>
+                {{/if}}
+              </div>
+              {{#if @root.editable}}
+                <button type="button" data-action="removeEntry" aria-label="Retirer {{name}}">
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      </section>
+    {{/each}}
+    <section>
+      <header><h2>Équipement</h2></header>
+      <button type="button" class="macadabre-inventory-trigger" data-action="openInventory"
+              aria-label="Ouvrir l’inventaire">
+        <img src="systems/macadabre/assets/fiche/malette.webp" alt="">
+      </button>
+    </section>
+  </div>
+</div>

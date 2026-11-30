@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="4 3 120 120" role="img" aria-labelledby="title">
+  <title id="title">Animations MJ — Macadabre</title>
+  <defs>
+    <linearGradient id="ivory" x1="20%" y1="15%" x2="90%" y2="95%">
+      <stop stop-color="#fff1cf"/>
+      <stop offset=".55" stop-color="#e5c48a"/>
+      <stop offset="1" stop-color="#b28042"/>
+    </linearGradient>
+    <linearGradient id="wax" x1="28%" y1="0%" x2="80%" y2="100%">
+      <stop stop-color="#b63b37"/>
+      <stop offset=".6" stop-color="#872217"/>
+      <stop offset="1" stop-color="#54120d"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M76 58c13 0 21 8 21 19 0 12-13 22-27 24-10 2-21-1-28 2-3 1-4-1-2-5 4-7 11-12 17-17z" fill="#2b1b10" stroke="#221307" stroke-width="4"/>
+    <path d="M77 71c5 12-1 19-9 22-11 3-18 3-25 7 4-6 10-10 18-12l6-14z" fill="url(#ivory)"/>
+    <path d="M44 45c7-7 20-9 31-7 9 2 15 7 18 16 4 12-1 22-9 29-6 5-12 6-22 2-7-2-13-3-20 0-9 4-17 11-22 18-3-5-2-14 1-21 5-13 11-19 19-23z" fill="url(#ivory)" stroke="#241407" stroke-width="4"/>
+    <path d="M76 42c10 3 16 11 17 20 1 10-3 16-11 22l-4-3c7-7 10-15 7-24-2-6-6-10-12-13z" fill="#a16a33"/>
+    <path d="M19 100c2-14 11-28 27-39l4 4c-13 9-25 21-31 35z" fill="#fff1cd"/>
+    <path d="M23 98c10-13 20-19 33-19 8 0 13 2 17 6-8 3-14 0-22 0-10 0-18 5-28 13z" fill="#a3713a"/>
+    <g transform="translate(0 4)">
+      <path d="M35 58c0-5 4-9 10-9 7 0 11 5 11 11 3-3 6-3 9-1" fill="none" stroke="#2a190e" stroke-width="5"/>
+      <ellipse cx="42" cy="56" rx="8.6" ry="10.4" transform="rotate(19 42 56)" fill="#2a190e" stroke="#211205" stroke-width="5"/>
+      <ellipse cx="42" cy="56" rx="8.6" ry="10.4" transform="rotate(19 42 56)" fill="none" stroke="#f7dfa7" stroke-width="2.8"/>
+      <ellipse cx="69" cy="58" rx="11.1" ry="11.7" transform="rotate(16 69 58)" fill="#2a190e" stroke="#211205" stroke-width="5.4"/>
+      <ellipse cx="69" cy="58" rx="11.1" ry="11.7" transform="rotate(16 69 58)" fill="none" stroke="#f8e1ab" stroke-width="3"/>
+    </g>
+    <path d="M26 33c4-3 12-5 18-6l3-13c1-5 4-6 10-6 12-1 31 4 39 10 3 2 3 5 2 8l-4 11c7 5 13 10 14 15 1 4-2 7-7 8-4 1-9-1-15-4-17-9-35-13-49-7-5 2-9 3-13 0-6-3-4-10 2-16z" fill="#2a190e" stroke="#211205" stroke-width="4"/>
+    <path d="M50 16c1-5 7-5 15-4 12 1 23 5 31 11l-2 3c-9-6-20-10-31-10-4 0-7 0-9 1l6 1-12 9z" fill="url(#ivory)"/>
+    <path d="M90 28l6-4-3 13-6-3z" fill="#9e6c39"/>
+    <path d="M23 42c6-8 18-11 32-11 17 1 36 7 48 16 2 2 3 4 2 6-13-10-29-15-47-17-15-2-27 1-35 6z" fill="url(#ivory)"/>
+    <path d="M79 75c5-3 10-2 14 1 3 2 5 3 9 4 5 1 7 5 7 9 0 4 0 6 2 9 3 5 1 9-3 12-3 2-4 3-6 6-2 3-6 4-10 2-4-1-6-1-10 0-5 1-9-1-11-5-2-3-4-5-7-6-4-2-5-6-4-10 1-5 4-8 6-11 1-5 6-9 13-11z" fill="url(#wax)" stroke="#2b140b" stroke-width="3.7"/>
+    <circle cx="86" cy="97" r="15.4" fill="#621913"/>
+    <path d="M66 94c2-9 7-13 15-15-5 1-9 6-15 15zm23 21c9-1 15-8 17-17 1 9-6 17-17 17z" fill="#ce5950"/>
+    <path d="M81 87c0-2 2-3 5-3s5 1 5 3l-2 12c0 1-1 1-3 1s-3 0-3-1z" fill="#fff0cb"/>
+    <circle cx="86" cy="106" r="3.7" fill="#fff0cb"/>
+  </g>
+</svg>

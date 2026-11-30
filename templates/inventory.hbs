@@ -1,0 +1,31 @@
+<div class="macadabre-lists macadabre-inventory-content{{#if ally}} is-ally{{/if}}">
+  <header>
+    <h2>Équipement</h2>
+    {{#if editable}}
+      <button type="button" data-action="addEntry" data-type="equipment" aria-label="Ajouter un équipement">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter
+      </button>
+    {{/if}}
+  </header>
+  <ul class="macadabre-inventory-items">
+    {{#each items}}
+      <li data-item-id="{{id}}">
+        <div class="macadabre-item-caption">
+          <button type="button" class="macadabre-item-name" data-action="openEntry">{{name}}</button>
+          {{#if description}}
+            <button type="button" class="macadabre-item-help" aria-label="Description de {{name}}"
+                    data-tooltip-text="{{description}}" data-tooltip-direction="UP"
+                    data-tooltip-class="macadabre-item-description-tooltip">?</button>
+          {{/if}}
+        </div>
+        {{#if @root.editable}}
+          <button type="button" data-action="removeEntry" aria-label="Retirer {{name}}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        {{/if}}
+      </li>
+    {{else}}
+      <li class="macadabre-inventory-empty">Aucun équipement.</li>
+    {{/each}}
+  </ul>
+</div>

@@ -1,0 +1,26 @@
+<div class="macadabre-entry-content">
+  {{#if system.description}}<p>{{system.description}}</p>{{/if}}
+  {{#if profile}}
+    <dl class="macadabre-compendium-scores">
+      <div><dt>Âme</dt><dd>{{system.soul}}</dd></div>
+      <div><dt>Corps</dt><dd>{{system.body}}</dd></div>
+      <div><dt>Esprit</dt><dd>{{system.mind}}</dd></div>
+    </dl>
+  {{/if}}
+  {{#if references.length}}
+    <ul class="plain macadabre-compendium-references">
+      {{#each references}}
+        <li>
+          <span>{{type}}</span>
+          <a class="content-link" data-link data-uuid="{{uuid}}"><i class="fa-solid fa-suitcase" aria-hidden="true"></i>{{name}}</a>
+        </li>
+      {{/each}}
+    </ul>
+  {{/if}}
+  {{#if system.animalHandler}}<p>À l’application, choisissez les animaux et répartissez 4 points entre leur Corps et leur Esprit.</p>{{/if}}
+  {{#if unresolved}}
+    <p>Des éléments du catalogue sont introuvables.</p>
+  {{else}}
+    <button type="button" data-action="applyToDoctor"><i class="fa-solid fa-check" aria-hidden="true"></i> Appliquer à la fiche</button>
+  {{/if}}
+</div>

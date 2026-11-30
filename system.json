@@ -1,0 +1,99 @@
+{
+  "id": "macadabre",
+  "title": "Macadabre",
+  "description": "Système de jeu officiel du jeu de rôle Macadabre.",
+  "background": "systems/macadabre/assets/banners/system/banniere_macadabre.webp",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "Evilbram",
+      "url": "https://github.com/ctotone",
+      "email": "ctotone@gmail.com",
+      "discord": "evilbram"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "esmodules": [
+    "scripts/macadabre.mjs"
+  ],
+  "styles": [
+    "styles/fiche.css",
+    "styles/chat.css",
+    "styles/preroll.css",
+    "styles/entry.css",
+    "styles/soul-overlay.css",
+    "styles/doctor-creation.css",
+    "styles/interface.css"
+  ],
+  "languages": [
+    {
+      "lang": "fr",
+      "name": "Français",
+      "path": "lang/fr.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {}
+    },
+    "Item": {
+      "ability": {},
+      "skill": {},
+      "equipment": {},
+      "profile": {},
+      "specialization": {},
+      "aspiration": {},
+      "stressReaction": {}
+    }
+  },
+  "packs": [
+    {
+      "name": "tables",
+      "label": "Tables de tirage",
+      "path": "packs/tables",
+      "type": "RollTable",
+      "banner": "systems/macadabre/assets/banners/compendiums/banniere_compendium.webp",
+      "ownership": {
+        "PLAYER": "OBSERVER"
+      }
+    },
+    {
+      "name": "creation",
+      "label": "Création du Docteur",
+      "path": "packs/doctor-creation",
+      "type": "Item",
+      "banner": "systems/macadabre/assets/banners/compendiums/banniere_compendium.webp",
+      "ownership": {
+        "PLAYER": "OBSERVER"
+      }
+    },
+    {
+      "name": "equipment",
+      "label": "Équipement",
+      "path": "packs/equipment",
+      "type": "Item",
+      "banner": "systems/macadabre/assets/banners/compendiums/banniere_compendium.webp",
+      "ownership": {
+        "PLAYER": "OBSERVER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Macadabre",
+      "packs": [
+        "tables",
+        "creation",
+        "equipment"
+      ]
+    }
+  ],
+  "url": "https://github.com/ctotone/Macadabre",
+  "manifest": "https://github.com/ctotone/Macadabre/releases/latest/download/system.json",
+  "download": "https://github.com/ctotone/Macadabre/releases/download/1.0.0/macadabre.zip",
+  "bugs": "https://github.com/ctotone/Macadabre/issues"
+}

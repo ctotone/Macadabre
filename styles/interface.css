@@ -1,0 +1,324 @@
+body.game {
+  --macadabre-ui-base: #241c19;
+  --macadabre-ui-panel: #261810;
+  --macadabre-ui-header: #211916;
+  --macadabre-ui-form: #241c19;
+  --macadabre-ui-input: #382922;
+  --macadabre-ui-border: #8f6a4873;
+  --macadabre-ui-accent: #dfbf8e;
+  --macadabre-ui-button-image: url("../assets/button_macadabre.webp");
+  --macadabre-ui-grain: url("../assets/texture_macadabre.webp") center top / 1120px auto repeat;
+  --macadabre-ui-grain-filter: grayscale(1) brightness(.525) contrast(30);
+  --macadabre-ui-panel-grain-opacity: .25;
+  --macadabre-ui-header-grain-opacity: .55;
+
+  background-color: var(--macadabre-ui-base);
+}
+
+body.game.theme-light {
+  --macadabre-ui-base: #ded1bf;
+  --macadabre-ui-panel: #eee4d4;
+  --macadabre-ui-form: #e9dfcf;
+  --macadabre-ui-input: #f6ebda;
+  --macadabre-ui-accent: #8f6a48;
+  --macadabre-ui-panel-grain-opacity: .26;
+}
+
+body.game :is(
+  #sidebar-content .sidebar-tab:not(.chat-sidebar:not(.with-background)),
+  #players-active, #players-inactive, #players-expand,
+  #action-bar > .slot:not(.drop-target), #hotbar .hotbar-controls button,
+  #chat-message > .editor-container
+) {
+  position: relative;
+  isolation: isolate;
+  background: var(--macadabre-ui-panel);
+  --macadabre-ui-grain-opacity: var(--macadabre-ui-panel-grain-opacity);
+}
+
+body.game :is(#players-active, #players-inactive, #chat-message > .editor-container) {
+  border-color: var(--macadabre-ui-border);
+}
+
+body.game :is(#hotbar .hotbar-controls button, #players-expand) {
+  --control-border-color: var(--macadabre-ui-border);
+  --control-hover-border-color: var(--macadabre-ui-accent);
+  --control-icon-color: var(--macadabre-ui-accent);
+  --button-text-color: var(--macadabre-ui-accent);
+
+  &:focus-visible { outline: 2px solid var(--macadabre-ui-accent); }
+}
+
+body.game :is(#sidebar-tabs, #scene-controls, #chat-controls) button.ui-control {
+  --macadabre-ui-button-shade: #2a0f0c66;
+  --control-border-color: #b885616b;
+  --control-icon-color: #e7caa2;
+  --control-hover-border-color: #dfbf8e;
+  --control-hover-icon-color: #fff0d5;
+  --control-active-border-color: #dfbf8e;
+  --control-active-icon-color: #fff0d5;
+
+  background: linear-gradient(var(--macadabre-ui-button-shade), var(--macadabre-ui-button-shade)),
+    #741414 var(--macadabre-ui-button-image) center / cover no-repeat;
+
+  &:is(:hover, [aria-pressed="true"]) { --macadabre-ui-button-shade: #e7a85d18; }
+
+  &:focus-visible {
+    outline: 2px solid #dfbf8e;
+    outline-offset: 1px;
+  }
+}
+
+body.game #scene-controls button.ui-control[aria-pressed="true"] {
+  --macadabre-ui-button-shade: #e7a85d50;
+  border-color: #f5d6a1;
+  box-shadow: inset 0 0 0 1px #f5d6a1;
+}
+
+body.game #chat-message .menu-container > menu {
+  --menu-background: var(--macadabre-ui-input);
+  --color-control-hover: var(--macadabre-ui-form);
+  --color-form-label-hover: var(--color-text-primary);
+  --button-text-color: var(--macadabre-ui-accent);
+  --button-hover-text-color: var(--color-form-label-hover);
+
+  box-shadow: inset 0 0 0 1px var(--macadabre-ui-border);
+
+  button:focus-visible {
+    outline: 2px solid var(--macadabre-ui-accent);
+    outline-offset: -2px;
+  }
+}
+
+body.game :is(.application, .window-app):not(:is(.macadabre-character, .macadabre-entry, .macadabre-inventory,
+    .macadabre-doctor-creation, .macadabre-spirit-roll, .macadabre-soul-overlay)):has(> .window-header) {
+  border-color: var(--macadabre-ui-border);
+
+  > .window-header {
+    isolation: isolate;
+    background: var(--macadabre-ui-header);
+    border-bottom-color: var(--macadabre-ui-border);
+    --macadabre-ui-grain-opacity: var(--macadabre-ui-header-grain-opacity);
+  }
+
+  &.dialog > .window-content,
+  > .window-content.standard-form {
+    background-color: var(--macadabre-ui-form);
+  }
+
+  .standard-form :is(input:not([type]), input:is([type="text"], [type="number"], [type="search"]), select, textarea):not(:disabled, [readonly]) {
+    --input-background-color: var(--macadabre-ui-input);
+    --input-border-color: var(--macadabre-ui-border);
+    --input-focus-outline-color: var(--macadabre-ui-accent);
+  }
+}
+
+body.game :is(#sidebar-content, .compendium-directory) .directory-header search {
+  --input-background-color: var(--macadabre-ui-input);
+  --input-border-color: var(--macadabre-ui-border);
+  --input-focus-outline-color: var(--macadabre-ui-accent);
+}
+
+body.game .application.compendium-directory {
+  isolation: isolate;
+  background: var(--macadabre-ui-panel);
+  --macadabre-ui-grain-opacity: var(--macadabre-ui-panel-grain-opacity);
+  --header-mask: linear-gradient(#000 44%, transparent);
+
+  .header-banner .compendium-name strong {
+    color: #fae9cc;
+    font: 400 24px / 1.15 "Macadabre Pirata One", Georgia, serif;
+    background: linear-gradient(transparent, #211916d9 30% 70%, transparent);
+    text-shadow: 0 1px 4px #100804;
+
+    &::after { background: linear-gradient(to right, transparent, #dfbf8e99, transparent); }
+
+    i { color: #dfbf8e; font-size: .7em; }
+  }
+}
+
+body.game :is(.compendium-directory, .compendium-sidebar) {
+  --sidebar-folder-color: var(--macadabre-ui-input);
+  --sidebar-entry-hover-bg: color-mix(in srgb, var(--macadabre-ui-accent) 15%, transparent);
+
+  .directory-header search {
+    margin: 0 8px 8px;
+    border: 1px solid var(--macadabre-ui-border);
+    border-radius: 4px;
+    background: var(--macadabre-ui-form);
+
+    &:focus-within { border-color: var(--macadabre-ui-accent); }
+
+    button {
+      --button-text-color: var(--macadabre-ui-accent);
+      --button-hover-text-color: var(--color-text-primary);
+    }
+  }
+
+  .folder > .folder-header {
+    color: var(--color-text-primary);
+    text-shadow: none;
+    box-shadow: inset 0 -1px var(--macadabre-ui-border);
+
+    &:hover .folder-name { color: var(--macadabre-ui-accent); }
+    > i { color: var(--macadabre-ui-accent); }
+    .create-button { --button-text-color: var(--macadabre-ui-accent); }
+  }
+}
+
+body.game .compendium-sidebar .compendium {
+  border-color: var(--macadabre-ui-border);
+  background-color: var(--macadabre-ui-header);
+
+  .compendium-footer {
+    color: #f5dcb0;
+    background-color: #211916d9;
+  }
+}
+
+body.game :is(
+  :is(#sidebar-content, .compendium-directory) .directory-header .action-buttons,
+  :is(.application, .window-app):not(:is(.macadabre-character, .macadabre-entry, .macadabre-inventory,
+      .macadabre-doctor-creation, .macadabre-spirit-roll, .macadabre-soul-overlay)) :is(.form-footer, .sheet-footer)
+) > button:is([type="submit"], [data-action="createEntry"], [data-action="createFolder"]):not(:disabled),
+body.game :is(.settings-sidebar, #settings-popout) section:is(.settings, .documentation, .access, .macadabre-about-entry)
+  > :is(button, a.button):not(:disabled),
+body.game .macadabre-about-support > a.button {
+  --macadabre-ui-button-shade: #2a0f0c38;
+  --button-border-color: #b8856199;
+  --button-text-color: #f5dcb0;
+  --button-hover-border-color: #dfbf8e;
+  --button-hover-text-color: #fff0d5;
+  --button-focus-outline-color: #dfbf8e;
+
+  background: linear-gradient(var(--macadabre-ui-button-shade), var(--macadabre-ui-button-shade)),
+    #741414 var(--macadabre-ui-button-image) center / cover no-repeat;
+
+  &:hover { --macadabre-ui-button-shade: #e7a85d18; }
+}
+
+body.game :is(.settings-sidebar, #settings-popout) .macadabre-about-entry {
+  margin-block-start: 12px;
+}
+
+body.game .macadabre-about > .window-content {
+  padding: 20px;
+  overflow-y: auto;
+  background-color: var(--macadabre-ui-form);
+}
+
+body.game .macadabre-about-content {
+  display: grid;
+  gap: 14px;
+  line-height: 1.45;
+
+  header {
+    text-align: center;
+  }
+
+  h2, h3, p, dl, dd { margin: 0; }
+
+  h2 {
+    color: var(--macadabre-ui-accent);
+    font: 400 30px / 1.1 "Macadabre Pirata One", Georgia, serif;
+    margin-block-end: 5px;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    border-block: 1px solid var(--macadabre-ui-border);
+    padding-block: 10px;
+  }
+
+  dt, .macadabre-about-repository { color: var(--macadabre-ui-accent); }
+
+  .macadabre-about-repository { justify-self: start; }
+
+  .macadabre-about-support {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--macadabre-ui-border);
+    border-radius: 6px;
+    background-color: var(--macadabre-ui-panel);
+
+    h3 { font-size: var(--font-size-16); }
+    a { justify-self: start; }
+  }
+}
+
+body.game :is(
+  #sidebar-content .sidebar-tab:not(.chat-sidebar:not(.with-background)),
+  .application.compendium-directory,
+  #players-active, #players-inactive, #action-bar > .slot:not(.drop-target),
+  #chat-message > .editor-container
+)::before,
+body.game :is(#hotbar .hotbar-controls button, #players-expand)::after,
+body.game :is(.application, .window-app):not(:is(.macadabre-character, .macadabre-entry, .macadabre-inventory,
+    .macadabre-doctor-creation, .macadabre-spirit-roll, .macadabre-soul-overlay)) > .window-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--macadabre-ui-grain);
+  filter: var(--macadabre-ui-grain-filter);
+  mix-blend-mode: multiply;
+  opacity: var(--macadabre-ui-grain-opacity);
+  pointer-events: none;
+}
+
+body.game #pause.macadabre-pause {
+  top: 50%;
+  translate: 0 -50%;
+  height: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 16px 18px;
+  gap: 0;
+  background: linear-gradient(to right, transparent, #1b120d99 40% 60%, transparent);
+
+  > img {
+    width: clamp(150px, 22vw, 220px);
+    height: auto;
+    object-fit: contain;
+    animation: none;
+  }
+
+  > figcaption {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: #fae9cc;
+    font: 400 clamp(24px, 4vw, 41px) / 1.12 "Macadabre Pirata One", Georgia, serif;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: center;
+    text-shadow: 0 2px 6px #100804;
+  }
+
+  .macadabre-pause-subtitle {
+    color: #dfbf8e;
+    font-size: .68em;
+    opacity: 0;
+  }
+
+  &.paused {
+    animation-duration: 5s;
+
+    .macadabre-pause-subtitle {
+      animation: macadabre-pause-reveal .55s ease-out 2s both;
+    }
+  }
+}
+
+@keyframes macadabre-pause-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.game #pause.macadabre-pause.paused .macadabre-pause-subtitle { animation-duration: 0s; }
+}

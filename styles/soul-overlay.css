@@ -1,0 +1,73 @@
+dialog.macadabre-soul-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
+}
+
+.macadabre-soul-overlay[open] { display: grid; place-items: center; }
+
+.macadabre-soul-overlay,
+.macadabre-soul-overlay::backdrop {
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.macadabre-soul-overlay.is-visible,
+.macadabre-soul-overlay.is-visible::backdrop { opacity: 1; }
+
+.macadabre-soul-overlay::backdrop {
+  background: color-mix(in srgb, var(--macadabre-chat-shadow) 65%, transparent);
+  backdrop-filter: blur(5px);
+}
+
+.macadabre-soul-overlay > button {
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--macadabre-chat-ribbon-ink);
+  font: 400 clamp(2.5rem, 8vw, 6rem) / 1.05 var(--macadabre-display-font);
+  text-align: center;
+  text-shadow: 0 3px 14px var(--macadabre-chat-shadow);
+  white-space: normal;
+}
+
+.macadabre-soul-overlay > button:has(img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  outline: 0;
+}
+
+.macadabre-soul-overlay > button > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+.macadabre-soul-overlay > button:not(:has(img)):focus-visible {
+  outline: 2px solid var(--macadabre-chat-ribbon-ink);
+  outline-offset: 4px;
+}
+

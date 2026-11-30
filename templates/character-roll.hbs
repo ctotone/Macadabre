@@ -1,0 +1,21 @@
+<section class="macadabre-roll-card" data-outcome="{{#if success}}success{{else}}failure{{/if}}">
+  <header class="macadabre-chat-roll-heading">
+    <h3>{{label}}</h3>
+    <span class="macadabre-chat-formula">{{formula}}</span>
+  </header>
+  <div class="macadabre-chat-dice-row">
+    <div class="macadabre-chat-threshold" data-characteristic="{{characteristic}}" role="img" aria-label="Seuil {{thresholdLabel}} {{threshold}}">
+      <span class="macadabre-chat-threshold-score">{{threshold}}</span>
+    </div>
+    <span class="macadabre-chat-divider" aria-hidden="true"></span>
+    <ol class="macadabre-chat-dice" aria-label="Résultats des dés">
+      {{#each results}}
+        <li class="macadabre-chat-die macadabre-chat-die--{{#if success}}blue{{else}}red{{/if}}" data-face="{{value}}">
+          <span role="img" aria-label="Dé {{value}}">{{value}}</span>
+        </li>
+      {{/each}}
+    </ol>
+  </div>
+  <p class="macadabre-chat-verdict">{{#if success}}Réussite{{else}}Échec{{/if}}</p>
+  {{#if quote}}<p class="macadabre-soul-quote is-{{quote.size}}">« {{quote.text}} »</p>{{/if}}
+</section>

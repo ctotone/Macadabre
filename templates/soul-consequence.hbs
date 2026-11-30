@@ -1,0 +1,15 @@
+<section class="macadabre-soul-consequence">
+  <header class="macadabre-chat-roll-heading{{#if infection}} macadabre-infection-delay-heading{{/if}}"><h3>{{title}}</h3></header>
+  {{#if dice}}
+    <ul class="macadabre-chat-dice macadabre-soul-dice">
+      {{#each dice}}
+        <li>
+          <span class="macadabre-chat-die{{#if ../infection}} macadabre-chat-die--red macadabre-infection-die{{/if}}">{{value}}</span>
+          {{#unless ../infection}}<span>{{label}}</span>{{/unless}}
+        </li>
+      {{/each}}
+    </ul>
+  {{/if}}
+  {{#if text}}<p class="macadabre-soul-text">{{text}}</p>{{/if}}
+  {{#if quote}}<p class="macadabre-soul-quote is-{{quote.size}}">« {{quote.text}} »</p>{{/if}}
+</section>

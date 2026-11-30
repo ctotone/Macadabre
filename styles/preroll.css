@@ -1,0 +1,223 @@
+dialog.macadabre-spirit-roll {
+  --macadabre-spirit-roll-texture: url("../assets/fiche/bandeau.webp");
+  --macadabre-die-ivory: #dfc28f;
+  --macadabre-die-ivory-light: #f5e6cb;
+  --macadabre-die-ivory-edge: #a27649;
+  --macadabre-die-ivory-ink: #3d2117;
+
+  isolation: isolate;
+  position: fixed;
+  inset: auto;
+  left: var(--macadabre-spirit-center-x, 50%);
+  top: var(--macadabre-spirit-center-y, 50%);
+  translate: -50% -50%;
+  margin: 0;
+  width: min(420px, calc(100vw - 24px));
+  padding: 0 13px 15px;
+  border: 1px solid var(--macadabre-sheet-gold);
+  border-radius: 0;
+  background: var(--macadabre-sheet-surface) url("../assets/fiche/background.webp") center / cover no-repeat;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--macadabre-chat-shadow) 54%, transparent),
+    inset 0 0 0 3px #1d141186;
+}
+
+.macadabre-spirit-roll::backdrop {
+  backdrop-filter: blur(3px);
+}
+
+.macadabre-spirit-roll::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  border: 1px solid var(--macadabre-sheet-gold-underline);
+  pointer-events: none;
+}
+
+.macadabre-spirit-roll > .dialog-form { gap: 0; }
+
+.macadabre-spirit-roll .macadabre-spirit-roll-heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  margin: 2px 1px 11px;
+  padding: 0 5px 5px;
+  border-bottom: 1px solid var(--macadabre-sheet-gold-underline);
+}
+
+.macadabre-spirit-roll-heading img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border: 0;
+  filter: drop-shadow(0 3px 4px #1209078c);
+}
+
+.macadabre-spirit-roll-heading h2 {
+  margin: 0;
+  color: var(--macadabre-chat-ribbon-ink);
+  font: 400 30px / 1.04 var(--macadabre-display-font);
+  letter-spacing: .035em;
+  text-shadow: 0 2px 3px var(--macadabre-chat-shadow);
+}
+
+.macadabre-spirit-roll .dialog-form > .form-footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 1px;
+}
+
+.macadabre-spirit-roll .form-footer > button {
+  --macadabre-spirit-button-overlay: transparent;
+  --macadabre-spirit-button-size: auto 116%;
+
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 8px 7px;
+  text-align: center;
+  color: var(--macadabre-sheet-input-text);
+  border: 1px solid var(--macadabre-sheet-gold-underline);
+  border-block-start: 2px solid var(--macadabre-sheet-gold);
+  border-radius: 1px;
+  background: linear-gradient(var(--macadabre-spirit-button-overlay), var(--macadabre-spirit-button-overlay)),
+    var(--macadabre-die-red) var(--macadabre-spirit-roll-texture) center / var(--macadabre-spirit-button-size) no-repeat;
+  font: 600 15px / 1.22 var(--font-sans, "Segoe UI", sans-serif);
+  box-shadow: 0 2px 4px #150c0980, inset 0 1px #cfab7933;
+  overflow-wrap: anywhere;
+}
+
+.macadabre-spirit-roll .form-footer > button:not([data-action="cancel"]) {
+  min-height: 87px;
+}
+
+.macadabre-spirit-roll .form-footer > button:has(> :is(.macadabre-spirit-roll-dice, .macadabre-preroll-illustration)) {
+  grid-template-rows: 1fr auto;
+  gap: 7px;
+}
+
+.macadabre-spirit-roll .form-footer > button:hover {
+  --macadabre-spirit-button-overlay: #f5dcb018;
+  color: var(--macadabre-chat-ribbon-ink);
+  border-color: var(--macadabre-sheet-gold);
+}
+
+.macadabre-spirit-roll .form-footer > button:focus-visible {
+  outline: 2px solid var(--macadabre-chat-ribbon-ink);
+  outline-offset: 2px;
+}
+
+.macadabre-spirit-roll .form-footer > button:active {
+  box-shadow: inset 0 2px 5px #140c0966;
+}
+
+.macadabre-spirit-roll .form-footer > button[data-action="cancel"] {
+  --macadabre-spirit-button-overlay: #1e120cb0;
+  --macadabre-spirit-button-size: 108% auto;
+
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 5px 10px;
+  color: var(--macadabre-chat-formula-ink);
+  border-block-start: 1px solid var(--macadabre-sheet-gold-underline);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.macadabre-spirit-roll .form-footer > button[data-action="cancel"]:hover {
+  --macadabre-spirit-button-overlay: #1e120c8c;
+  color: var(--macadabre-chat-ribbon-ink);
+  border-color: var(--macadabre-sheet-gold);
+}
+
+.macadabre-confirmation .macadabre-confirmation-message {
+  margin: 0 1px 14px;
+  color: var(--macadabre-sheet-input-text);
+  text-align: center;
+}
+
+:is(.macadabre-confirmation, .macadabre-actor-creation) .form-footer > button[data-action] {
+  min-height: 44px;
+}
+
+.macadabre-confirmation .form-footer > button[data-action="no"] {
+  --macadabre-spirit-button-overlay: #1e120cb0;
+  --macadabre-spirit-button-size: 108% auto;
+  color: var(--macadabre-chat-formula-ink);
+  border-block-start-width: 1px;
+}
+
+.macadabre-confirmation .form-footer > button[data-action="no"]:hover {
+  --macadabre-spirit-button-overlay: #1e120c8c;
+  color: var(--macadabre-chat-ribbon-ink);
+}
+
+dialog.macadabre-creation-reset { width: min(520px, calc(100vw - 24px)); }
+
+.macadabre-creation-reset-preview {
+  display: grid;
+  gap: 8px;
+  max-height: min(52vh, 420px);
+  margin: 0 1px 12px;
+  padding-right: 4px;
+  overflow: auto;
+  color: var(--macadabre-sheet-input-text);
+}
+
+.macadabre-creation-reset-preview p { margin: 0; }
+.macadabre-creation-reset-preview fieldset { min-width: 0; border-color: var(--macadabre-sheet-gold-underline); }
+.macadabre-creation-reset-preview legend { color: var(--macadabre-sheet-gold); }
+.macadabre-creation-reset-preview label { display: flex; gap: 6px; align-items: center; }
+.macadabre-creation-reset-preview input { flex: none; width: 18px; height: 18px; }
+.macadabre-creation-reset-preview span { overflow-wrap: anywhere; }
+
+dialog.macadabre-soul-picker {
+  width: min(610px, calc(100vw - 24px));
+}
+
+.macadabre-soul-picker .macadabre-spirit-roll-heading { text-align: center; }
+
+.macadabre-soul-picker .dialog-form > .form-footer {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.macadabre-soul-picker .form-footer > button > .macadabre-preroll-illustration {
+  width: min(70px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.macadabre-spirit-roll-dice {
+  display: flex;
+  gap: 6px;
+}
+
+.macadabre-preroll-illustration {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.macadabre-spirit-roll-dice .macadabre-chat-die {
+  --macadabre-die-face: var(--macadabre-die-ivory);
+  --macadabre-die-light: var(--macadabre-die-ivory-light);
+  --macadabre-die-edge: var(--macadabre-die-ivory-edge);
+  --macadabre-die-ink: var(--macadabre-die-ivory-ink);
+}
+
+.macadabre-spirit-roll-dice .macadabre-chat-die::before {
+  content: "";
+  width: 23px;
+  height: 23px;
+  background-image: radial-gradient(circle at 16.666% 50%, currentColor 1.7px, transparent 2.2px),
+    radial-gradient(circle at 83.333% 50%, currentColor 1.7px, transparent 2.2px);
+  background-size: 100% calc(100% / 3);
+}

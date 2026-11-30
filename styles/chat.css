@@ -1,0 +1,412 @@
+.macadabre-chat-message, .macadabre-spirit-roll, .macadabre-entry, .macadabre-soul-overlay {
+  --macadabre-chat-shadow: #100a08;
+  --macadabre-chat-ribbon-ink: #f5dcb0;
+}
+
+.macadabre-chat-message, .macadabre-spirit-roll {
+  --macadabre-chat-formula-ink: #e7d1b1;
+  --macadabre-die-red: #741414;
+}
+
+.chat-message.macadabre-chat-message {
+  --macadabre-chat-surface: var(--macadabre-sheet-surface);
+  --macadabre-chat-texture: url("../assets/fiche/background.webp");
+  --macadabre-chat-check-size: 47px;
+  --macadabre-die-ink: #fae9cc;
+  --macadabre-die-threshold-edge: #d7b887;
+  --macadabre-die-blue: #2c344c;
+  --macadabre-die-blue-light: #4b5c7c;
+  --macadabre-die-blue-edge: #79859f;
+  --macadabre-die-red-light: #932b25;
+  --macadabre-die-red-edge: #ae6653;
+  --macadabre-die-neutral: #3d2a25;
+  --macadabre-die-neutral-light: #5b4537;
+
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--macadabre-sheet-gold-underline);
+  border-radius: 3px;
+  background: var(--macadabre-chat-surface) var(--macadabre-chat-texture) center / cover;
+  color: var(--macadabre-sheet-input-text);
+  font: 15px / 1.42 var(--font-sans, sans-serif);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--macadabre-chat-shadow) 44%, transparent);
+}
+
+.chat-message.macadabre-chat-success {
+  --macadabre-chat-texture: url("../assets/fiche/background-roll-reussite.webp");
+}
+
+.chat-message.macadabre-chat-failure {
+  --macadabre-chat-texture: url("../assets/fiche/background-roll-echec.webp");
+}
+
+.chat-message.macadabre-chat-private {
+  --macadabre-chat-surface: #20273a;
+  --macadabre-chat-texture: url("../assets/fiche/background_allie.webp");
+}
+
+.macadabre-chat-message > .message-header {
+  align-items: center;
+  gap: 5px 8px;
+  padding: 8px 11px;
+  color: inherit;
+}
+
+.macadabre-chat-message:not(.macadabre-chat-character-roll) > .message-header {
+  border-bottom: 2px solid var(--macadabre-sheet-list-rule);
+}
+
+.macadabre-chat-avatar {
+  flex: 0 0 24px;
+  height: 24px;
+  width: 24px;
+  object-fit: cover;
+  border: 1px solid var(--macadabre-sheet-gold-underline);
+  border-radius: 3px;
+}
+
+.macadabre-chat-message .message-header .message-sender {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.macadabre-chat-identity {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.macadabre-chat-recipient {
+  display: block;
+  color: var(--macadabre-chat-formula-ink);
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.macadabre-chat-message .message-header .message-metadata {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--macadabre-sheet-gold);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.macadabre-chat-message .message-delete {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  place-items: center;
+}
+
+.macadabre-chat-message .message-delete:hover {
+  background: color-mix(in srgb, var(--macadabre-sheet-gold) 16%, transparent);
+  color: var(--macadabre-die-ink);
+}
+
+.macadabre-chat-message > .message-content {
+  padding: 9px 12px 12px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.macadabre-chat-message > .message-content > :first-child { margin-top: 0; }
+.macadabre-chat-message > .message-content > :last-child { margin-bottom: 0; }
+
+.macadabre-chat-character-roll > .message-content {
+  padding: 0;
+  overflow: visible;
+}
+
+.macadabre-chat-roll-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 1px;
+  padding: 9px 13px 10px;
+  background: url(../assets/fiche/bandeau.webp) center / 100% 100% no-repeat;
+}
+
+.macadabre-chat-roll-heading h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--macadabre-chat-ribbon-ink);
+  font: 400 21px / 1.08 var(--macadabre-display-font);
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+}
+
+.macadabre-infection-delay-heading {
+  justify-content: center;
+  text-align: center;
+}
+
+.macadabre-chat-formula {
+  flex: none;
+  color: var(--macadabre-chat-formula-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.macadabre-chat-dice-row {
+  display: grid;
+  grid-template-columns: auto 1px minmax(0, max-content);
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(7px, 2.9vw, 12px);
+  padding: 12px 10px;
+}
+
+.macadabre-chat-dice-row:has(.macadabre-chat-die--threshold) { padding-bottom: 23px; }
+
+.macadabre-chat-divider {
+  align-self: stretch;
+  margin-block: 1px;
+  background: var(--macadabre-sheet-gold-underline);
+}
+
+.macadabre-chat-threshold { position: relative; line-height: 1; }
+
+.macadabre-chat-threshold:not([data-characteristic]) .macadabre-chat-threshold-label {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto;
+  color: var(--macadabre-sheet-gold);
+  text-align: center;
+  font: 400 11px / 1 var(--macadabre-display-font);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.macadabre-chat-threshold[data-characteristic] {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: center;
+  column-gap: 8px;
+  padding: 0 9px 0 3px;
+}
+
+.macadabre-chat-threshold[data-characteristic="soul"] { --macadabre-threshold-icon: url("../assets/fiche/ame.webp"); }
+.macadabre-chat-threshold[data-characteristic="mind"] { --macadabre-threshold-icon: url("../assets/fiche/esprit.webp"); }
+
+.macadabre-chat-threshold[data-characteristic]::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: calc(var(--macadabre-chat-check-size) - 2px);
+  height: calc(var(--macadabre-chat-check-size) - 2px);
+  background: var(--macadabre-threshold-icon) center / contain no-repeat;
+}
+
+.macadabre-chat-threshold-score {
+  grid-area: 1 / 2;
+  font-size: 23px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.macadabre-chat-dice {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 6px;
+}
+
+.macadabre-chat-dice-row > .macadabre-chat-dice > .macadabre-chat-die {
+  width: var(--macadabre-chat-check-size);
+}
+
+.macadabre-chat-die {
+  --macadabre-die-face: var(--macadabre-die-neutral);
+  --macadabre-die-light: var(--macadabre-die-neutral-light);
+  --macadabre-die-edge: var(--macadabre-die-threshold-edge);
+
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  aspect-ratio: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.macadabre-chat-die,
+.macadabre-chat-threshold[data-characteristic] {
+  color: var(--macadabre-die-ink);
+  border-radius: 4px;
+  border: 1px solid var(--macadabre-die-edge);
+  background: linear-gradient(145deg, var(--macadabre-die-light), var(--macadabre-die-face) 78%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--macadabre-sheet-gold) 27%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--macadabre-chat-shadow) 31%, transparent),
+    0 2px 4px color-mix(in srgb, var(--macadabre-chat-shadow) 64%, transparent);
+}
+
+.macadabre-chat-die--blue,
+.macadabre-chat-threshold[data-characteristic] {
+  --macadabre-die-face: var(--macadabre-die-blue);
+  --macadabre-die-light: var(--macadabre-die-blue-light);
+  --macadabre-die-edge: var(--macadabre-die-blue-edge);
+}
+
+.macadabre-chat-die--red {
+  --macadabre-die-face: var(--macadabre-die-red);
+  --macadabre-die-light: var(--macadabre-die-red-light);
+  --macadabre-die-edge: var(--macadabre-die-red-edge);
+}
+
+.macadabre-chat-die--threshold {
+  --macadabre-die-edge: var(--macadabre-die-threshold-edge);
+
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--macadabre-die-blue-edge) 55%, transparent),
+    0 2px 4px color-mix(in srgb, var(--macadabre-chat-shadow) 64%, transparent);
+}
+
+.macadabre-roll-card .macadabre-chat-die {
+  font-size: 23px;
+}
+
+.macadabre-chat-verdict {
+  margin: 0;
+  padding: 5px 12px 8px;
+  border-top: 1px solid var(--macadabre-sheet-list-rule);
+  color: var(--macadabre-sheet-gold);
+  font: 400 20px / 1.1 var(--macadabre-display-font);
+  letter-spacing: .045em;
+  text-align: center;
+}
+
+.macadabre-soul-quote {
+  --macadabre-soul-quote-size: 15px;
+
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--macadabre-chat-formula-ink);
+  font-size: clamp(12px, 4.8cqi, var(--macadabre-soul-quote-size));
+  font-style: italic;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.macadabre-soul-quote.is-compact { --macadabre-soul-quote-size: 13px; }
+.macadabre-soul-quote.is-small { --macadabre-soul-quote-size: 12px; }
+
+.macadabre-soul-actions {
+  display: grid;
+  gap: 5px;
+  padding: 0 12px 8px;
+}
+
+.macadabre-soul-actions > button {
+  --button-text-color: var(--macadabre-chat-formula-ink);
+  --button-hover-text-color: var(--macadabre-chat-ribbon-ink);
+
+  height: auto;
+  min-height: 28px;
+  border: 1px solid var(--macadabre-sheet-gold-underline);
+  background: color-mix(in srgb, var(--macadabre-chat-shadow) 35%, transparent);
+  font-size: 13px;
+}
+
+.macadabre-soul-actions > button:hover:not(:disabled) {
+  border-color: var(--macadabre-sheet-gold);
+  background: color-mix(in srgb, var(--macadabre-sheet-gold) 15%, transparent);
+}
+
+.macadabre-soul-actions > button:focus-visible {
+  outline: 2px solid var(--macadabre-chat-ribbon-ink);
+  outline-offset: 1px;
+}
+
+.macadabre-soul-actions > button:disabled { opacity: .65; }
+
+.macadabre-soul-actions.macadabre-soul-actions--gold > button {
+  --button-text-color: var(--macadabre-chat-shadow);
+  --button-hover-text-color: var(--macadabre-chat-ribbon-ink);
+
+  border-color: var(--macadabre-sheet-gold);
+  background: var(--macadabre-sheet-gold);
+  color: var(--macadabre-chat-shadow);
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.macadabre-soul-actions.macadabre-soul-actions--gold > button:hover:not(:disabled) {
+  background: var(--macadabre-die-red);
+  color: var(--macadabre-chat-ribbon-ink);
+}
+
+.macadabre-soul-expansion {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--macadabre-sheet-list-rule);
+}
+
+.macadabre-soul-expansion-title {
+  margin: 0;
+  color: var(--macadabre-sheet-gold);
+  font: 400 18px / 1.15 var(--macadabre-display-font);
+}
+
+.macadabre-soul-expansion-explanation {
+  margin: 0;
+  padding: 0 12px 5px;
+  text-align: center;
+}
+
+.macadabre-soul-expansion-explanation--rule {
+  padding-bottom: 8px;
+  color: var(--macadabre-chat-formula-ink);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.macadabre-soul-expansion > .macadabre-soul-actions { width: 100%; }
+.macadabre-infection-die { font-size: 23px; }
+
+.macadabre-soul-dice,
+.macadabre-soul-text { padding: 8px 12px; }
+
+.macadabre-soul-text { white-space: pre-wrap; }
+
+.macadabre-soul-dice > li {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.macadabre-soul-consequence > .macadabre-chat-roll-heading:only-child { margin-bottom: 1px; }
+
+.macadabre-chat-raw-roll:not(.expanded) .dice-formula,
+.macadabre-chat-single-die:not(.expanded) .dice-total { display: none; }
+
+.macadabre-chat-raw-dice {
+  flex: 0 0 100%;
+  margin: 4px 0 6px;
+}
+
+.macadabre-chat-raw-roll .dice-total {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.macadabre-chat-raw-roll .dice-total::before { content: "Total "; }

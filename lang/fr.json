@@ -1,0 +1,20 @@
+{
+  "MACADABRE": {
+    "About": {
+      "Title": "À propos de Macadabre",
+      "Version": "Version {version}",
+      "Developer": "Développement Foundry",
+      "Author": "Création du jeu",
+      "Publisher": "Édition",
+      "Description": "Système officiel de Macadabre pour Foundry VTT, réalisé avec la validation de son créateur. Il accompagne vos parties avec des fiches de Docteurs et d’Alliés, un assistant de création et des jets intégrés.",
+      "Repository": "Dépôt GitHub",
+      "SupportTitle": "Soutenir le portage sur Foundry VTT",
+      "SupportText": "Si vous appréciez le portage de Macadabre sur Foundry VTT, vous pouvez offrir un café à Evilbram, qui réalise cette adaptation. Ce soutien est facultatif et contribue à la poursuite du portage. Merci !",
+      "Coffee": "Offrir un café à Evilbram"
+    }
+  },
+  "TYPES": {
+    "Actor": {"character": "Personnage"},
+    "Item": {"ability": "Capacité", "skill": "Compétence", "equipment": "Équipement", "profile": "Profil", "specialization": "Spécialisation", "aspiration": "Aspiration", "stressReaction": "Réaction au stress"}
+  }
+}
