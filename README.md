@@ -1,8 +1,6 @@
-## ☕ Support the Developer / Soutenir le développeur
+## ☕ Soutenir le développeur
 
-**English** · If you enjoy playing Macadabre on Foundry VTT, you can buy Evilbram a coffee to support the Foundry adaptation. Your support is entirely optional.
-
-**Français** · Si vous appréciez Macadabre sur Foundry VTT, vous pouvez offrir un café à Evilbram pour soutenir le travail de portage sur Foundry. Votre soutien est entièrement facultatif.
+Si vous appréciez Macadabre sur Foundry VTT, vous pouvez offrir un café à Evilbram pour soutenir le travail de portage sur Foundry. Votre soutien est entièrement facultatif.
 
 <p align="center">
   <a href="https://ko-fi.com/evilbram">
