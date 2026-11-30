@@ -19,7 +19,7 @@ Système officiel de **Macadabre** pour **Foundry VTT V14**, avec des fiches de 
 Dans l’écran de configuration de Foundry VTT, ouvrez **Systèmes de jeu**, choisissez **Installer un système**, puis collez l’adresse suivante dans le champ URL du manifeste.
 
 ```text
-https://github.com/ctotone/Macadabre/releases/latest/download/system.json
+[https://github.com/ctotone/Macadabre/releases/latest/download/system.json](https://raw.githubusercontent.com/ctotone/Macadabre/refs/heads/main/system.json)
 ```
 
 Créez ensuite un monde avec le système **Macadabre**.
