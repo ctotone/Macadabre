@@ -10,6 +10,8 @@ Si vous appréciez Macadabre sur Foundry VTT, vous pouvez offrir un café à Evi
 
 # Macadabre
 
+![Macadabre](https://raw.githubusercontent.com/ctotone/Macadabre/refs/heads/main/assets/macadabre_catalogue.webp)
+
 Système officiel de **Macadabre** pour **Foundry VTT V14**, avec des fiches de Docteurs et d’Alliés, un assistant de création et des jets intégrés. Le livre de Macadabre reste indispensable pour jouer.
 
 ## Installation
