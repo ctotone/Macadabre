@@ -3,7 +3,7 @@
   "title": "Macadabre",
   "description": "Système de jeu officiel du jeu de rôle Macadabre.",
   "background": "systems/macadabre/assets/banners/system/banniere_macadabre.webp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "authors": [
     {
       "name": "Evilbram",
@@ -94,6 +94,6 @@
   ],
   "url": "https://github.com/ctotone/Macadabre",
   "manifest": "https://github.com/ctotone/Macadabre/releases/latest/download/system.json",
-  "download": "https://github.com/ctotone/Macadabre/releases/download/1.0.0/macadabre.zip",
+  "download": "https://github.com/ctotone/Macadabre/releases/download/1.0.1/Macadabre.zip",
   "bugs": "https://github.com/ctotone/Macadabre/issues"
 }

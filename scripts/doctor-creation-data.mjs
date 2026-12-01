@@ -86,7 +86,7 @@ export const specializations = {
 };
 
 export const tables = [
-  { field: "sex", label: "Sexe", faces: ["Intersexué", "Femme", "Femme", "Homme", "Homme", "Transgenre"] },
+  { field: "sex", label: "Genre", faces: ["Intersexe", "Femme", "Femme", "Homme", "Homme", "Au choix de la Comtesse"] },
   { field: "profile", label: "Profil", faces: ["cobaye", "student", "professor", "professor", "expert", "independent"], entries: profiles },
   {
     field: "specialization", label: "Spécialisation", entries: specializations,
