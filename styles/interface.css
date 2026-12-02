@@ -183,6 +183,8 @@ body.game :is(
 ) > button:is([type="submit"], [data-action="createEntry"], [data-action="createFolder"]):not(:disabled),
 body.game :is(.settings-sidebar, #settings-popout) section:is(.settings, .documentation, .access, .macadabre-about-entry)
   > :is(button, a.button):not(:disabled),
+body.game .macadabre-chat-message > .message-content
+  :is(button, a.button):not(:disabled, [aria-disabled="true"], .macadabre-soul-actions *),
 body.game .macadabre-about-support > a.button {
   --macadabre-ui-button-shade: #2a0f0c38;
   --button-border-color: #b8856199;

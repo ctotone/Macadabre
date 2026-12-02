@@ -118,6 +118,10 @@
 .macadabre-chat-message > .message-content > :first-child { margin-top: 0; }
 .macadabre-chat-message > .message-content > :last-child { margin-bottom: 0; }
 
+.chat-message.macadabre-chat-message > .message-content :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--macadabre-chat-ribbon-ink);
+}
+
 .macadabre-chat-character-roll > .message-content {
   padding: 0;
   overflow: visible;

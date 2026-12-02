@@ -1,5 +1,11 @@
 # Changelog — Macadabre
 
+## 1.0.2
+
+- Les boutons standard des cartes de chat reprennent le style rouge de Macadabre.
+- Les titres des messages s’affichent en crème pour rester lisibles sur les fonds bleu et gris.
+
+
 ## 1.0.1
 
 - Le champ **Sexe** devient **Genre** sur la fiche de personnage et dans l’assistant de création.
