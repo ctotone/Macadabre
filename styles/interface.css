@@ -185,6 +185,8 @@ body.game :is(.settings-sidebar, #settings-popout) section:is(.settings, .docume
   > :is(button, a.button):not(:disabled),
 body.game .macadabre-chat-message > .message-content
   :is(button, a.button):not(:disabled, [aria-disabled="true"], .macadabre-soul-actions *),
+body.game .macadabre-chat-message > .message-content .table-draw .table-results
+  a.content-link:not(.broken, .disabled, [aria-disabled="true"]),
 body.game .macadabre-about-support > a.button {
   --macadabre-ui-button-shade: #2a0f0c38;
   --button-border-color: #b8856199;
@@ -197,6 +199,24 @@ body.game .macadabre-about-support > a.button {
     #741414 var(--macadabre-ui-button-image) center / cover no-repeat;
 
   &:hover { --macadabre-ui-button-shade: #e7a85d18; }
+}
+
+body.game .macadabre-chat-message > .message-content .table-draw .table-results
+  a.content-link:not(.broken, .disabled, [aria-disabled="true"]) {
+  --content-link-border-color: var(--button-border-color);
+  --content-link-text-color: var(--button-text-color);
+  --content-link-icon-color: var(--content-link-text-color);
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+  word-break: normal;
+
+  &:hover {
+    --content-link-border-color: var(--button-hover-border-color);
+    --content-link-text-color: var(--button-hover-text-color);
+  }
+
+  &:focus-visible { outline: 2px solid var(--button-focus-outline-color); }
 }
 
 body.game :is(.settings-sidebar, #settings-popout) .macadabre-about-entry {

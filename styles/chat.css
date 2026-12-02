@@ -122,6 +122,16 @@
   color: var(--macadabre-chat-ribbon-ink);
 }
 
+.chat-message.macadabre-chat-message > .message-content .table-draw .table-description {
+  border-top-color: var(--macadabre-sheet-list-rule);
+  color: var(--macadabre-chat-formula-ink);
+}
+
+.macadabre-chat-message > .message-content .table-draw .table-results > li
+  > img:is([src$="/d20-black.svg"], [src$="/d20-grey.svg"]) {
+  filter: brightness(0) invert(89%) sepia(23%) saturate(500%);
+}
+
 .macadabre-chat-character-roll > .message-content {
   padding: 0;
   overflow: visible;
@@ -396,6 +406,18 @@
 
 .macadabre-soul-consequence > .macadabre-chat-roll-heading:only-child { margin-bottom: 1px; }
 
+.chat-message.macadabre-chat-message > .message-content .dice-roll > .dice-result
+  > :is(.dice-formula, .dice-total) {
+  border: 1px solid #b8856199;
+  background: #741414 var(--macadabre-ui-button-image) center / cover no-repeat;
+  box-shadow: none;
+  color: var(--macadabre-chat-ribbon-ink);
+}
+
+.chat-message.macadabre-chat-message > .message-content .dice-roll > .dice-result > .dice-formula {
+  background-image: linear-gradient(#2a0f0c66, #2a0f0c66), var(--macadabre-ui-button-image);
+}
+
 .macadabre-chat-raw-roll:not(.expanded) .dice-formula,
 .macadabre-chat-single-die:not(.expanded) .dice-total { display: none; }
 
@@ -405,10 +427,6 @@
 }
 
 .macadabre-chat-raw-roll .dice-total {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
   font-size: 13px;
   font-weight: 600;
 }

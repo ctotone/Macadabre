@@ -2,9 +2,10 @@
 
 ## 1.0.2
 
-- Les boutons standard des cartes de chat reprennent le style rouge de Macadabre.
-- Les titres des messages s’affichent en crème pour rester lisibles sur les fonds bleu et gris.
-
+- Les boutons standard du chat et les liens d’objets dans les tirages reprennent le rouge texturé de Macadabre.
+- Les liens d’objets s’ajustent à la longueur de leurs libellés.
+- Les titres et les descriptions de tables sont éclaircis, ainsi que l’icône du dé générique.
+- Les formules et totaux des jets standard adoptent un fond rouge avec du texte crème.
 
 ## 1.0.1
 
