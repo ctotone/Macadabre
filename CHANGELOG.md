@@ -1,5 +1,9 @@
 # Changelog — Macadabre
 
+## Non publié
+
+- Nouveau réglage du monde **Délai d’infection secret** : le délai de transformation n’est montré qu’à la Comtesse, comme le veut le livre (p. 45). Désactivé par défaut, le joueur le voit aussi, comme avant.
+
 ## 1.0.2
 
 - Les boutons standard du chat et les liens d’objets dans les tirages reprennent le rouge texturé de Macadabre.
