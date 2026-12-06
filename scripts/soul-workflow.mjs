@@ -2,8 +2,20 @@ import { infectionDelay, infectionIssue, soulQuote, stressConsequenceQuote } fro
 
 const scope = "macadabre";
 export const soulDetailsQuery = "macadabre.soulDetails";
+const secretDelaySetting = "infectionDelaySecret";
 const busy = new Set();
 const detailCache = new Map();
+
+Hooks.once("init", () => {
+  game.settings.register(scope, secretDelaySetting, {
+    name: "Délai d’infection secret",
+    hint: "Le délai de transformation n’est montré qu’à la Comtesse, qui le lit seule (livre p. 45). Désactivé, le joueur le voit aussi.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+});
 const actions = {
   infection: "Résoudre l’infection",
   stress: "Lancer le contrecoup"
@@ -182,7 +194,8 @@ async function resolveInfection(source, workflow, action, player) {
     const delay = await rollFace("Délai");
     const card = { ...infectionDelay(delay.value), infection: true, dice: [delay] };
     const sealed = await sealResolution(workflow.detailId, { sourceId: source.id, card });
-    const whisper = [...new Set([player?.id, ...game.users.filter(member => member.isGM).map(member => member.id)].filter(Boolean))];
+    const readers = game.settings.get(scope, secretDelaySetting) ? [] : [player?.id];
+    const whisper = [...new Set([...readers, ...game.users.filter(member => member.isGM).map(member => member.id)].filter(Boolean))];
     const content = await renderCard({ title: "Délai de l’infection" });
     await foundry.documents.ChatMessage.create({
       _id: workflow.detailId, speaker: source.speaker, content, whisper,
