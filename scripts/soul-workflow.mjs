@@ -33,7 +33,7 @@ async function planInfection() {
   }
   const delay = await rollFace("Délai");
   if (delay.value === 1) {
-    return { title: "Issue de l’infection", dice: [issue, delay], announcement: { title: "Porteur sans transformation" } };
+    return { title: "Porteur sans transformation", dice: [issue, delay] };
   }
   return { title: `Transformation dans ${delay.value} hexagones`, dice: [issue, delay] };
 }
@@ -135,7 +135,13 @@ export async function querySoulDetails({ messageId }, { user }) {
   const message = game.messages.get(messageId);
   if (!message?.getFlag(scope, "soulResolution") || !message.whisper.includes(user.id)) return null;
   const resolution = await openResolution(message, false);
-  return user.isGM ? resolution : resolution?.card ?? null;
+  if (user.isGM) return resolution;
+  // Older whispers also included the player, sometimes with both dice on one card.
+  return isInfectionDelay(resolution?.card) ? null : resolution?.card ?? null;
+}
+
+function isInfectionDelay(card) {
+  return card?.infection || card?.dice?.some(die => die.label === "Délai");
 }
 
 function usesStagedWorkflow(workflow) {
@@ -150,7 +156,22 @@ function workflowPlayer(source, actor) {
   return assigned.length === 1 ? assigned[0] : owners.length === 1 ? owners[0] : null;
 }
 
-async function resolveInfection(source, workflow, action, player) {
+function gmRecipients() {
+  return game.users.filter(member => member.isGM).map(member => member.id);
+}
+
+async function sendDelayReceipt(source, user) {
+  const content = await renderCard({
+    title: "Résultat transmis à la Comtesse",
+    quote: soulQuote("La Comtesse connaît votre sort. Son silence ne vous en dit rien.")
+  });
+  await foundry.documents.ChatMessage.create({
+    speaker: source.speaker, content, whisper: [user.id],
+    flags: { [scope]: { delayReceipt: true } }
+  });
+}
+
+async function resolveInfection(source, workflow, action, user) {
   if (action === "reveal") {
     const detail = game.messages.get(workflow.detailId);
     if (!detail?.whisper.length) return;
@@ -182,14 +203,19 @@ async function resolveInfection(source, workflow, action, player) {
     const delay = await rollFace("Délai");
     const card = { ...infectionDelay(delay.value), infection: true, dice: [delay] };
     const sealed = await sealResolution(workflow.detailId, { sourceId: source.id, card });
-    const whisper = [...new Set([player?.id, ...game.users.filter(member => member.isGM).map(member => member.id)].filter(Boolean))];
+    const whisper = gmRecipients();
     const content = await renderCard({ title: "Délai de l’infection" });
-    await foundry.documents.ChatMessage.create({
+    const detail = await foundry.documents.ChatMessage.create({
       _id: workflow.detailId, speaker: source.speaker, content, whisper,
       flags: { [scope]: { soulResolution: sealed } }
     }, { keepId: true });
+    if (!detail) return;
   }
   await source.update({ "flags.macadabre.soulWorkflow.complete": true });
+  if (!user.isGM) {
+    try { await sendDelayReceipt(source, user); }
+    catch (error) { console.error("Macadabre | Confirmation du délai non envoyée", error); }
+  }
 }
 
 async function resolveStress(source, workflow, actor, request) {
@@ -236,7 +262,7 @@ async function resolve(request, user) {
       const player = workflowPlayer(source, actor);
       if (!user.isGM && player?.id !== user.id) return;
       if (workflow.kind === "infection") {
-        if (request.decision === undefined) await resolveInfection(source, workflow, request.action, player);
+        if (request.decision === undefined) await resolveInfection(source, workflow, request.action, user);
       } else await resolveStress(source, workflow, actor, request);
       return;
     }
@@ -269,7 +295,9 @@ async function resolve(request, user) {
         ? await planInfection() : await planStress(actor);
       resolution = { sourceId: source.id, card, announcement: announcement ?? null, needsDecision };
       const sealed = await sealResolution(workflow.detailId, resolution);
-      const whisper = [...new Set([source.author?.id, ...game.users.filter(member => member.isGM).map(member => member.id)].filter(Boolean))];
+      const whisper = workflow.kind === "infection"
+        ? gmRecipients()
+        : [...new Set([source.author?.id, ...gmRecipients()].filter(Boolean))];
       const content = await renderCard({ title: "Détails du jet d’Âme" });
       await foundry.documents.ChatMessage.create({
         _id: workflow.detailId, speaker: source.speaker, content, whisper,
@@ -277,7 +305,7 @@ async function resolve(request, user) {
       }, { keepId: true });
     }
     const { announcement } = resolution;
-    if (announcement && !game.messages.has(workflow.announcementId)) {
+    if (announcement && !isInfectionDelay(resolution.card) && !game.messages.has(workflow.announcementId)) {
       await postCard(workflow.announcementId, source.speaker, announcement);
     }
     await source.update({ "flags.macadabre.soulWorkflow.complete": true });
@@ -445,7 +473,8 @@ export function followSoulExpansion(message, changes) {
 }
 
 export function renderSoulWorkflow(message, html) {
-  if (message.getFlag(scope, "soulRequest")) {
+  if (message.getFlag(scope, "soulRequest")
+    || (message.getFlag(scope, "delayReceipt") && !message.whisper.includes(game.user.id))) {
     html.style.display = "none";
     return;
   }

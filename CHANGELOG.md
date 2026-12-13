@@ -1,5 +1,10 @@
 # Changelog — Macadabre
 
+## 1.1.0
+
+- Seule la Comtesse voit le résultat du dé de délai d’infection, même sur un 1. Le joueur peut toujours lancer le dé. La Comtesse peut partager le résultat à tout moment avec le bouton **Révéler le résultat**. Merci à [kornifex](https://github.com/kornifex) pour le signalement et la [proposition de correction](https://github.com/ctotone/Macadabre/pull/1).
+- Après avoir cliqué sur **Déterminer le délai**, le joueur reçoit une carte privée confirmant que la Comtesse a reçu le résultat.
+
 ## 1.0.2
 
 - Les boutons standard du chat et les liens d’objets dans les tirages reprennent le rouge texturé de Macadabre.
