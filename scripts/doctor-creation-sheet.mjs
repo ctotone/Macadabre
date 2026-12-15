@@ -4,6 +4,18 @@ import {
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const openAssistants = new WeakMap();
+const inspirationTables = { name: "90a868d5b55c3fc7", mark: "0c021cada6c4f790" };
+
+async function rollInspiration(id) {
+  const table = await game.packs.get("macadabre.tables")?.getDocument(id);
+  if (!table) throw new Error("Table de tirage introuvable.");
+  const { total } = await new foundry.dice.Roll(table.formula).evaluate();
+  const result = table.results.find(({ range }) => total >= range[0] && total <= range[1]);
+  const html = new DOMParser().parseFromString(result?.description ?? "", "text/html");
+  const choices = Array.from(html.querySelectorAll("li"), li => li.textContent.trim()).filter(Boolean);
+  if (choices.length !== 6) throw new Error(`Résultat incomplet pour ${table.name} · ${total}`);
+  return { total, choices };
+}
 const entryLabels = { ability: "Capacités", skill: "Compétences", equipment: "Équipement" };
 const scoreLabels = { soul: "Âme", body: "Corps", mind: "Esprit" };
 const scoreIcons = { soul: "ame", body: "corps", mind: "esprit" };
@@ -14,7 +26,10 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
     tag: "dialog",
     window: { title: "Création du Docteur", minimizable: false, resizable: true },
     position: { width: 880, height: 750 },
-    actions: { rollCreationDie: this.#rollDie, validateDoctor: this.#validate }
+    actions: {
+      rollCreationDie: this.#rollDie, validateDoctor: this.#validate,
+      rollDoctorName: this.#rollName, rollMark: this.#rollMark, chooseMark: this.#chooseMark
+    }
   };
 
   static PARTS = {
@@ -40,10 +55,14 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(options) {
     const actor = this.#actor;
     const { dice, locked, replacement, animalsLocked, animalKind, animalBody } = this.#draft;
-    const plan = this.#plan = planDoctorCreation(actor.system, actor.items.contents, dice, { replacement });
+    const plan = this.#plan = planDoctorCreation(actor.system, actor.items.contents, dice, this.#draft);
+    const existingMark = actor.system.distinguishingMark?.trim();
     return {
       ...await super._prepareContext(options),
       actorName: this.#editedName ?? this.#draft.doctorName ?? actor.name,
+      existingMark,
+      mark: existingMark || this.#draft.distinguishingMark,
+      markRoll: existingMark || locked ? null : this.#draft.markRoll,
       portrait: actor.img,
       locked,
       animalsLocked,
@@ -122,13 +141,35 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
     }, target);
   }
 
+  static async #rollName(_event, target) {
+    await this.#editDraft(async () => {
+      const { choices } = await rollInspiration(inspirationTables.name);
+      const index = await new foundry.dice.Roll("1d6").evaluate();
+      return { doctorName: choices[index.total - 1] };
+    }, target);
+  }
+
+  static async #rollMark(_event, target) {
+    if (this.#actor.system.distinguishingMark?.trim()) return;
+    await this.#editDraft(async () => ({ markRoll: await rollInspiration(inspirationTables.mark) }), target);
+  }
+
+  static async #chooseMark(_event, target) {
+    const distinguishingMark = this.#draft.markRoll?.choices[Number(target.dataset.index)];
+    if (!distinguishingMark || this.#actor.system.distinguishingMark?.trim()) return;
+    await this.#editDraft({ distinguishingMark, markRoll: null }, target);
+  }
+
   async #editDraft(changes, target) {
     const actor = this.#actor;
     const editsAnimals = target.name === "animalKind" || target.name === "animalBody";
     const isLocked = editsAnimals ? this.#draft.animalsLocked : this.#draft.locked;
     if (this.#busy || isLocked || !canCreateDoctor(actor)) return;
     this.#busy = true;
-    const focus = target.name ? `[name="${target.name}"]` : `[data-action="rollCreationDie"][data-index="${target.dataset.index}"]`;
+    const action = target.dataset.action;
+    let focus = target.name ? `[name="${target.name}"]` : `[data-action="${action}"]`;
+    if (action === "rollCreationDie") focus += `[data-index="${target.dataset.index}"]`;
+    if (action === "chooseMark") focus = '[data-action="rollMark"]';
     try {
       const updates = typeof changes === "function" ? await changes() : changes;
       await this.#saveDraft(updates);
@@ -138,6 +179,7 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
     } finally {
       try {
         await this.render();
+        if (action === "rollMark") this.element.querySelector(".macadabre-mark-options")?.scrollIntoView({ block: "nearest" });
         if (target.ownerDocument.activeElement === target.ownerDocument.body) this.element.querySelector(focus)?.focus();
       } finally {
         this.#busy = false;
@@ -154,10 +196,11 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn("Le brouillon a changé. La préfiche a été actualisée.");
       return false;
     }
-    const { dice, replacement, animalKind, animalBody } = { ...latest, ...changes };
-    const doctorName = this.#editedName ?? latest.doctorName;
+    const { locked, animalsLocked, ...data } = { ...latest, ...changes };
+    const doctorName = changes.doctorName ?? this.#editedName ?? latest.doctorName;
     if (doctorName !== latest.doctorName || Object.keys(changes).length) {
-      await actor.setFlag("macadabre", doctorCreationDraftFlag, { dice, replacement, animalKind, animalBody, doctorName });
+      await actor.setFlag("macadabre", doctorCreationDraftFlag, { ...data, doctorName });
+      if (changes.doctorName !== undefined) this.#editedName = undefined;
       this.#draft = readDoctorCreationDraft(actor);
     }
     return true;

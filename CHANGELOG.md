@@ -1,5 +1,10 @@
 # Changelog — Macadabre
 
+## 1.2.0
+
+- Dans la création assistée du Docteur, le tirage facultatif **Signe particulier** propose six choix selon le résultat de 2d6. Le signe choisi est inscrit sur la fiche à la validation.
+- Le bouton à côté du **nom du Docteur** tire une proposition dans la table **Prénoms**. Chaque clic remplace le nom affiché, qui reste modifiable à la main.
+
 ## 1.1.1
 
 - Ajustement des visuels d'animation.

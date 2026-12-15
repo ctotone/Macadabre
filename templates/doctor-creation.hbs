@@ -3,8 +3,13 @@
     <header class="macadabre-creation-identity">
       <img src="{{portrait}}" alt="">
       <div>
-        <input class="macadabre-creation-name" type="text" name="doctorName" value="{{actorName}}"
-               aria-label="Nom du Docteur" required pattern=".*\S.*">
+        <div class="macadabre-name-row">
+          <input class="macadabre-creation-name" type="text" name="doctorName" value="{{actorName}}"
+                 aria-label="Nom du Docteur" required pattern=".*\S.*">
+          <button type="button" data-action="rollDoctorName" aria-label="Tirer un nom" title="Tirer un nom" {{#if locked}}disabled{{/if}}>
+            <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+          </button>
+        </div>
         <label class="macadabre-creation-replacement">
           <input type="checkbox" name="replacement" {{#if replacement}}checked{{/if}} {{#if locked}}disabled{{/if}}>
           Docteur de remplacement
@@ -54,6 +59,23 @@
                 </div>
               </li>
             {{/each}}
+            <li>
+              <button type="button" data-action="rollMark" aria-label="Tirer un signe particulier (2d6)"
+                      {{#if existingMark}}disabled{{else}}{{#if locked}}disabled{{/if}}{{/if}}>
+                {{#if markRoll}}{{markRoll.total}}{{else}}<i class="fa-solid fa-dice" aria-hidden="true"></i>{{/if}}
+              </button>
+              <div aria-live="polite">
+                <span class="macadabre-creation-roll-label">Signe particulier</span>
+                {{#if mark}}<strong>{{mark}}</strong>{{else}}{{#unless markRoll}}—{{/unless}}{{/if}}
+                {{#if markRoll}}
+                  <div class="macadabre-mark-options" role="group" aria-label="Choisir un signe particulier">
+                    {{#each markRoll.choices}}
+                      <button type="button" data-action="chooseMark" data-index="{{@index}}" {{#if @root.locked}}disabled{{/if}}>{{this}}</button>
+                    {{/each}}
+                  </div>
+                {{/if}}
+              </div>
+            </li>
           </ul>
         </section>
 

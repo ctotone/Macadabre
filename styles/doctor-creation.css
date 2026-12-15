@@ -51,7 +51,20 @@ dialog.macadabre-doctor-creation {
   border: 1px solid var(--macadabre-sheet-gold);
 }
 
+.macadabre-creation-identity > div { flex: 1; min-width: 0; }
+.macadabre-name-row { display: flex; align-items: center; gap: 8px; }
+.macadabre-name-row button {
+  flex: 0 0 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--macadabre-sheet-gold);
+}
+.macadabre-name-row i { margin: 0; }
+
 .macadabre-creation-page .macadabre-creation-name {
+  flex: 1;
+  min-width: 0;
   display: block;
   height: auto;
   margin-bottom: 6px;
@@ -102,7 +115,7 @@ dialog.macadabre-doctor-creation {
   border-bottom: 1px solid var(--macadabre-sheet-list-rule);
 }
 
-.macadabre-creation-rolls button {
+.macadabre-creation-rolls li > button {
   display: grid;
   place-items: center;
   width: 39px;
@@ -115,6 +128,20 @@ dialog.macadabre-doctor-creation {
   box-shadow: inset 0 0 0 2px #f5e6cb68, 0 2px 3px #1409048c;
   font: 700 19px / 1 var(--font-sans, "Segoe UI", sans-serif);
 }
+
+.macadabre-creation-rolls button[data-action="rollMark"] { align-self: start; }
+.macadabre-mark-options { display: grid; gap: 3px; margin-top: 5px; }
+.macadabre-mark-options button {
+  justify-content: flex-start;
+  height: auto;
+  padding: 5px 8px;
+  border: 1px solid var(--macadabre-sheet-list-rule);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+}
+.macadabre-mark-options button:hover { border-color: var(--macadabre-sheet-gold); }
 
 .macadabre-creation-roll-label {
   display: block;

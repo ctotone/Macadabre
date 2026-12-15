@@ -4,6 +4,7 @@ const creationFlag = "doctorCreation";
 export const doctorCreationDraftFlag = "doctorCreationDraft";
 export const animalKinds = ["Chiens", "Corbeaux", "Rats"];
 const resetFields = [
+  { field: "distinguishingMark", label: "Signe particulier", empty: "" },
   ...tables.map(({ field, label }) => ({ field, label, empty: "" })),
   ...Object.entries({ soul: "Âme", body: "Corps", bodyMax: "Corps max", mind: "Esprit" })
     .map(([field, label]) => ({ field, label, empty: null }))
@@ -31,8 +32,9 @@ function itemData(type, value) {
   return { type, name, img: catalogItemImage(type, name), system: { description } };
 }
 
-export function planDoctorCreation(system, items, dice, { replacement = false } = {}) {
+export function planDoctorCreation(system, items, dice, { replacement = false, distinguishingMark } = {}) {
   const updates = {};
+  if (distinguishingMark && !system.distinguishingMark?.trim()) updates["system.distinguishingMark"] = distinguishingMark;
   const rules = {};
   const rows = tables.map(({ field, label, faces, entries }, index) => {
     const die = dice[index];
@@ -96,7 +98,9 @@ export function readDoctorCreationDraft(actor) {
     replacement: source?.replacement === true,
     animalKind: saved?.animalKind ?? draft?.animalKind ?? animalKinds[0],
     animalBody: saved?.animalBody ?? draft?.animalBody ?? 2,
-    doctorName: draft?.doctorName ?? saved?.doctorName ?? null
+    doctorName: draft?.doctorName ?? saved?.doctorName ?? null,
+    distinguishingMark: source?.distinguishingMark ?? null,
+    markRoll: draft?.markRoll ?? null
   };
 }
 
@@ -105,7 +109,7 @@ export async function applyDoctorCreation(actor, draft, preview) {
     || !draft.dice.every(die => Number.isInteger(die) && die >= 1 && die <= 6)) return false;
   const name = (draft.doctorName ?? actor.name).trim();
   if (!name) return false;
-  const { locked, animalsLocked, ...creation } = draft;
+  const { locked, animalsLocked, markRoll, ...creation } = draft;
   const state = readDoctorCreationDraft(actor);
   const plan = planDoctorCreation(actor.system, actor.items.contents, draft.dice, draft);
   if (JSON.stringify(state) !== JSON.stringify(draft) || JSON.stringify(plan) !== JSON.stringify(preview)) return false;
