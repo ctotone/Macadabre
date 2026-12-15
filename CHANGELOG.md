@@ -1,5 +1,10 @@
 # Changelog — Macadabre
 
+## 1.2.1
+
+- À la première connexion après la mise à jour, la macro **Lancer D6** rejoint la première case libre de la première page des joueurs. Pour la Comtesse, elle se place en case 2, après **Animations Macadabre**, ou dans la prochaine case libre de cette page.
+- Les raccourcis existants sont conservés. Si vous retirez **Lancer D6** de votre barre, le système ne la remettra pas.
+
 ## 1.2.0
 
 - Dans la création assistée du Docteur, le tirage facultatif **Signe particulier** propose six choix selon le résultat de 2d6. Le signe choisi est inscrit sur la fiche à la validation.

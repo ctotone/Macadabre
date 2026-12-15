@@ -2,6 +2,7 @@ import {
   canCreateDoctor, canResetDoctorCreation, describeDoctorCreationResult, planDoctorCreationReset, resetDoctorCreation
 } from "./doctor-creation.mjs";
 import { openDoctorCreation } from "./doctor-creation-sheet.mjs";
+import { initializeD6Macro } from "./d6-hotbar.mjs";
 import { catalogItemImage } from "./doctor-creation-data.mjs";
 import { creationTypes, openCompendiumApplication, readCreationReferences } from "./compendium-creation.mjs";
 import { rollCharacterCheck } from "./character-rolls.mjs";
@@ -764,8 +765,9 @@ Hooks.once("init", () => {
   });
 });
 
-Hooks.once("ready", () => {
-  void initializeAnimationMacro().catch(error => console.error("Macadabre | Installation de la macro d’animation", error));
+Hooks.once("ready", async () => {
+  await initializeAnimationMacro().catch(error => console.error("Macadabre | Installation de la macro d’animation", error));
+  await initializeD6Macro().catch(error => console.error("Macadabre | Installation de la macro Lancer D6", error));
 });
 Hooks.on("preCreateItem", (item, data) => {
   if (data.img && data.img !== foundry.documents.Item.DEFAULT_ICON) return;
