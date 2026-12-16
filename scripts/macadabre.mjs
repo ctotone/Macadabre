@@ -1,5 +1,5 @@
 import {
-  canCreateDoctor, canResetDoctorCreation, describeDoctorCreationResult, planDoctorCreationReset, resetDoctorCreation
+  canCreateDoctor, canResetDoctorCreation, describeDoctorCreationResult, grantStandardGear, planDoctorCreationReset, resetDoctorCreation
 } from "./doctor-creation.mjs";
 import { openDoctorCreation } from "./doctor-creation-sheet.mjs";
 import { initializeD6Macro } from "./d6-hotbar.mjs";
@@ -7,6 +7,9 @@ import { catalogItemImage } from "./doctor-creation-data.mjs";
 import { creationTypes, openCompendiumApplication, readCreationReferences } from "./compendium-creation.mjs";
 import { rollCharacterCheck } from "./character-rolls.mjs";
 import { renderMacadabreChat } from "./chat-cards.mjs";
+import { enableChatSharing } from "./chat-share.mjs";
+import { archiveDoctor, canOpenNotebook, canRevive, deathPortrait, isDeadDoctor, readEpitaph, reviveDoctor, saveEpitaph } from "./cemetery.mjs";
+import { randomPortrait, refreshPortraits } from "./portraits.mjs";
 import { playDoctorDeathOverlay, playSoulOverlay, previewSoulOverlay, soulOverlayChoices } from "./soul-overlay.mjs";
 import { followSoulExpansion, handleSoulRequest, querySoulDetails, renderSoulWorkflow, soulDetailsQuery } from "./soul-workflow.mjs";
 
@@ -17,8 +20,6 @@ const { ArrayField, BooleanField, NumberField, StringField } = foundry.data.fiel
 const root = "systems/macadabre";
 const creationChoiceFlag = "actorCreationChoice";
 const animationMacroSetting = "animationMacroInitialized";
-const defaultPortraits = Array.from({ length: 10 }, (_, index) =>
-  `${root}/assets/fiche/portraits/docteur-${String(index + 1).padStart(2, "0")}.webp`);
 const textField = () => new StringField({ blank: true, nullable: false, initial: "", trim: false });
 
 const itemTypes = {
@@ -70,7 +71,7 @@ class MacadabreActor extends foundry.documents.Actor {
   static getDefaultArtwork(actorData) {
     const artwork = super.getDefaultArtwork(actorData);
     if (actorData.type === "character") {
-      artwork.img = actorData.img || defaultPortraits[Math.floor(Math.random() * defaultPortraits.length)];
+      artwork.img = actorData.img || randomPortrait();
     }
     return artwork;
   }
@@ -187,6 +188,7 @@ const AutoSaveSheet = Base => class extends HandlebarsApplicationMixin(Base) {
 const EntryTooltips = Base => class extends Base {
   async _onRender(context, options) {
     await super._onRender(context, options);
+    enableChatSharing(this.element, this.actor);
     for (const button of this.element.querySelectorAll(".macadabre-item-help")) {
       button.disabled = false;
       button.onfocus = () => game.tooltip.activate(button);
@@ -272,7 +274,16 @@ async function openSoulOverlayPicker() {
     }
   }, { once: true });
   dialog.addEventListener("close", () => {
-    if (game.user.isGM && soulOverlayChoices.some(({ action }) => action === selected)) void previewSoulOverlay(selected);
+    if (!game.user.isGM || !soulOverlayChoices.some(({ action }) => action === selected)) return;
+    void previewSoulOverlay(selected);
+    for (const user of game.users) {
+      if (!user.active || user.id === game.user.id) continue;
+      void user.query("macadabre.animation", { effect: selected }, { timeout: 8000 })
+        .catch(error => {
+          console.warn("Macadabre | Animation", error);
+          ui.notifications.warn(`Animation non confirmée pour ${user.name}.`);
+        });
+    }
   }, { once: true });
   await dialog.render({ force: true });
 }
@@ -296,6 +307,46 @@ async function initializeAnimationMacro() {
   await game.settings.set("macadabre", animationMacroSetting, true);
 }
 
+// Measure wrapped lines without disturbing the caret or scrolling the editor.
+function fitEpitaph(field) {
+  const measure = document.createElement("p");
+  measure.className = "epitaph-measure";
+  measure.setAttribute("aria-hidden", "true");
+  field.after(measure);
+  const fit = () => {
+    if (!field.clientWidth) return;
+    const text = field.value ?? field.textContent;
+    measure.textContent = (text || field.placeholder || "") + "\u200b";
+    const height = measure.clientHeight;
+    measure.style.height = "auto";
+    let low = 14;
+    let high = text.trim() ? Math.min(64, Math.floor(field.clientWidth / 9)) : 24;
+    while (low < high) {
+      const size = Math.ceil((low + high) / 2);
+      measure.style.fontSize = size + "px";
+      if (measure.scrollHeight <= height - 12) low = size;
+      else high = size - 1;
+    }
+    measure.style.fontSize = low + "px";
+    const linesHeight = measure.scrollHeight;
+    measure.style.height = "";
+    const box = Math.max(height, Math.min(linesHeight + 12, 240));
+    field.style.fontSize = low + "px";
+    field.style.height = box + "px";
+    field.style.paddingTop = Math.max(0, (box - 2 - linesHeight) / 2) + "px";
+    if (linesHeight <= box - 2) field.scrollTop = 0;
+  };
+  const observer = new ResizeObserver(fit);
+  observer.observe(measure);
+  field.addEventListener("input", fit);
+  fit();
+  return () => {
+    observer.disconnect();
+    field.removeEventListener("input", fit);
+    measure.remove();
+  };
+}
+
 class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
   static DEFAULT_OPTIONS = {
     classes: ["macadabre-character"],
@@ -307,9 +358,11 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
       switchMode: this.#switchMode,
       editPortrait: this.#editPortrait,
       declareDoctorDeath: this.#declareDoctorDeath,
+      reviveDoctor: this.#reviveDoctor,
       rollSoul: this.#rollSoul,
       rollAction: this.#rollAction,
       openInventory: this.#openInventory,
+      openNotebook: this.#openNotebook,
       ...entryActions
     }
   };
@@ -322,6 +375,9 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
   #creationChoiceOpen = false;
   #resetCreationOpen = false;
   #inventory;
+  #epitaphDraft;
+  #stopFitting;
+  #engraving = false;
 
   async _onDropDocument(event, document) {
     if (document?.documentName === "Item" && creationTypes.includes(document.type)) {
@@ -333,6 +389,7 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this.#bindEpitaph();
     const inventory = this.element.querySelector(".macadabre-inventory-trigger");
     inventory.onpointermove = event => {
       const rect = inventory.getBoundingClientRect();
@@ -342,10 +399,52 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
       inventory.style.setProperty("--macadabre-inventory-hover-y", `${y}px`);
     };
     if (!this.isEditable) {
-      const readable = 'button:is([data-action="openEntry"], [data-action="openInventory"])';
+      const readable = 'button:is([data-action="openEntry"], [data-action="openInventory"], [data-action="openNotebook"], [data-action="reviveDoctor"])';
       for (const button of this.element.querySelectorAll(readable)) button.disabled = false;
     }
     if (options.force) void this.#offerCreationChoice();
+  }
+
+  #bindEpitaph() {
+    this.#stopFitting?.();
+    this.#stopFitting = undefined;
+    const inscription = this.element.querySelector(".macadabre-epitaph p");
+    if (inscription) this.#stopFitting = fitEpitaph(inscription);
+    const field = this.element.querySelector(".macadabre-epitaph textarea");
+    const button = this.element.querySelector(".macadabre-epitaph button");
+    const deathId = this.actor.getFlag("macadabre", "deathId");
+    if (this.#epitaphDraft?.deathId !== deathId) this.#epitaphDraft = undefined;
+    if (!field || !button || !canRevive(this.actor)) return;
+    field.disabled = false;
+    field.readOnly = this.#engraving;
+    if (this.#epitaphDraft) field.value = this.#epitaphDraft.text;
+    this.#stopFitting = fitEpitaph(field);
+    button.disabled = this.#engraving || field.value === readEpitaph(this.actor);
+    field.oninput = () => {
+      const original = this.#epitaphDraft?.original ?? readEpitaph(this.actor);
+      this.#epitaphDraft = { deathId, original, text: field.value };
+      button.disabled = field.value === readEpitaph(this.actor);
+    };
+    button.onclick = async () => {
+      if (!this.#epitaphDraft || this.#engraving) return;
+      this.#engraving = field.readOnly = button.disabled = true;
+      try {
+        await saveEpitaph(this.actor, this.#epitaphDraft);
+        this.#epitaphDraft = undefined;
+        ui.notifications.info("Épitaphe enregistrée.");
+      } catch (error) {
+        ui.notifications.error(error.message);
+      } finally {
+        this.#engraving = false;
+        if (this.rendered) this.#bindEpitaph();
+      }
+    };
+  }
+
+  async _onClose(options) {
+    this.#stopFitting?.();
+    this.#stopFitting = undefined;
+    await super._onClose(options);
   }
 
   async #offerCreationChoice() {
@@ -360,7 +459,7 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
         content: `<header class="macadabre-spirit-roll-heading"><h2>${title}</h2></header>`,
         buttons: [
           { action: "assisted", label: "Création assistée", type: "button" },
-          { action: "blank", label: "Fiche vierge", type: "button" },
+          { action: "blank", label: "Création libre", type: "button" },
           { action: "cancel", label: "Annuler", type: "button", default: true }
         ],
         render: (_event, { element }) => {
@@ -376,6 +475,7 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
         return;
       }
       if (!this.isEditable) return;
+      if (choice === "blank") await grantStandardGear(this.actor);
       await this.actor.setFlag("macadabre", creationChoiceFlag, choice);
       if (choice === "assisted") await openDoctorCreation(this.actor);
     } catch (error) {
@@ -422,6 +522,11 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
       system: system.toObject(),
       actorName: this.actor.name,
       portrait: this.actor.img,
+      canOpenNotebook: canOpenNotebook(this.actor),
+      canRevive: canRevive(this.actor),
+      deadDoctor: isDeadDoctor(this.actor),
+      epitaph: readEpitaph(this.actor),
+      canDeclareDeath: this.isEditable && system.mode === "doctor" && !isDeadDoctor(this.actor),
       ally: system.mode === "ally",
       editable: this.isEditable,
       tableDetailGroup: `${this.id}-table-details`,
@@ -600,26 +705,79 @@ class CharacterSheet extends EntryTooltips(AutoSaveSheet(ActorSheetV2)) {
     if (result?.portrait) await savePortrait(result.portrait);
   }
 
+  static async #reviveDoctor() {
+    const actor = this.actor;
+    if (!canRevive(actor)) return;
+    const deathId = actor.getFlag("macadabre", "deathId");
+    const previous = actor.getFlag("macadabre", "beforeBurial");
+    const known = actor.getFlag("macadabre", "notebookOwners")?.length;
+    const message = previous
+      ? "Sortir le Docteur du cimetière et rétablir son portrait, son dossier et ses droits d’avant le décès ?"
+      : "Ce décès est antérieur à la sauvegarde du portrait et du dossier. Le Docteur reviendra à la racine avec un portrait de remplacement. "
+        + (known ? "Les anciens propriétaires retrouveront leurs droits." : "Aucun propriétaire connu. La Comtesse devra attribuer les droits.");
+    const confirmed = await MacadabreDialog.confirmOnSheet(this, {
+      title: "Ramener le Docteur à la vie", message, label: "Ramener à la vie"
+    });
+    if (confirmed === true) await reviveDoctor(actor, deathId);
+  }
+
   static async #declareDoctorDeath() {
-    if (!this.isEditable || this.actor.system.mode !== "doctor") return;
+    if (!this.isEditable || this.actor.system.mode !== "doctor" || isDeadDoctor(this.actor)) return;
     let confirmed = false;
     await MacadabreDialog.confirmOnSheet(this, {
       title: "Mort du Docteur",
-      message: "Confirmer la mort du Docteur ?",
+      message: "Envoyer le Docteur au cimetière ? Tous les joueurs, propriétaire compris, passeront en Observateur. Les carnets resteront privés.",
       label: "Valider",
       submit: result => { confirmed = result === true; },
       close: async () => {
-        if (!confirmed || !this.isEditable || this.actor.system.mode !== "doctor") return;
-        const portrait = `${root}/assets/fiche/portraits/docteur-mort.webp`;
+        if (!confirmed || !this.isEditable || this.actor.system.mode !== "doctor" || isDeadDoctor(this.actor)) return;
+        const portrait = deathPortrait;
         try {
-          if (this.actor.img !== portrait) await this.actor.update({ img: portrait });
+          await this.actor.update({ img: portrait, "flags.macadabre.deathId": foundry.utils.randomID(),
+            "flags.macadabre.livingPortrait": this.actor.img === portrait ? null : this.actor.img });
+          if (!game.users.activeGM) ui.notifications.warn("Les droits et le cimetière seront mis à jour à la connexion de la Comtesse.");
           if (this.actor.img !== portrait) throw new Error("Le nouveau portrait n’a pas été enregistré.");
         } catch (error) {
           console.error("Macadabre | Mort du Docteur", error);
           ui.notifications.error("Le portrait du Docteur n’a pas pu être remplacé.");
           return;
         }
-        void playDoctorDeathOverlay();
+      }
+    });
+  }
+
+  static async #openNotebook() {
+    const actor = this.actor;
+    if (!canOpenNotebook(actor)) return;
+    const key = actor.uuid.replaceAll(".", "_");
+    const notebooks = () => game.settings.get("macadabre", "notebooks");
+    const read = () => notebooks()[key] ?? "";
+    const original = read();
+    await DialogV2.prompt({
+      window: { title: `Carnet privé — ${actor.name}`, resizable: true },
+      position: { width: 480 },
+      modal: false, rejectClose: false,
+      form: { closeOnSubmit: false },
+      content: '<p>Vos notes personnelles pour ce personnage.</p><textarea name="notes" aria-label="Notes du personnage" style="min-height:320px;width:100%"></textarea>',
+      render: (_event, { element }) => {
+        const field = element.querySelector("textarea");
+        field.value = original;
+      },
+      ok: {
+        label: "Enregistrer",
+        callback: async (_event, button, dialog) => {
+          const value = button.form.elements.notes.value;
+          if (value !== original && read() !== original) {
+            ui.notifications.warn("Carnet modifié ailleurs. Copiez votre texte avant de rouvrir le carnet.");
+            return;
+          }
+          try {
+            if (value !== original) await game.settings.set("macadabre", "notebooks", { ...notebooks(), [key]: value });
+            await dialog.close({ submitted: true });
+          } catch (error) {
+            ui.notifications.error(`Échec de l’enregistrement du carnet. ${error.message}`);
+          }
+        }
       }
     });
   }
@@ -750,6 +908,13 @@ Hooks.once("init", () => {
   game.macadabre.openSoulOverlayPicker = openSoulOverlayPicker;
   game.settings.register("macadabre", animationMacroSetting, { scope: "world", config: false, type: Boolean, default: false });
   CONFIG.queries[soulDetailsQuery] = querySoulDetails;
+  game.settings.register("macadabre", "notebooks", { scope: "user", config: false, type: Object, default: {} });
+  game.settings.register("macadabre", "doctorPortraits", { scope: "world", config: false, type: Array, default: [] });
+  CONFIG.queries["macadabre.animation"] = ({ effect }, { user }) => {
+    if (!user.isGM || !soulOverlayChoices.some(choice => choice.action === effect)) return false;
+    void previewSoulOverlay(effect);
+    return true;
+  };
   CONFIG.Actor.documentClass = MacadabreActor;
   CONFIG.Actor.dataModels.character = CharacterData;
   for (const type of Object.keys(itemTypes)) CONFIG.Item.dataModels[type] = EntryData;
@@ -766,6 +931,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
+  void refreshPortraits().catch(error => console.warn("Macadabre | Actualisation des portraits", error));
   await initializeAnimationMacro().catch(error => console.error("Macadabre | Installation de la macro d’animation", error));
   await initializeD6Macro().catch(error => console.error("Macadabre | Installation de la macro Lancer D6", error));
 });
@@ -821,4 +987,11 @@ Hooks.on("renderGamePause", (_app, element) => {
 Hooks.on("renderChatMessageHTML", renderSoulWorkflow);
 Hooks.on("updateChatMessage", followSoulExpansion);
 Hooks.on("updateChatMessage", playSoulOverlay);
+Hooks.on("updateActor", (actor, changes) => {
+  if (actor.type !== "character" || actor.system.mode !== "doctor" || actor.pack
+    || !changes.flags?.macadabre?.deathId || changes.flags.macadabre.deathId !== actor.getFlag("macadabre", "deathId")) return;
+  if (!isDeadDoctor(actor)) return;
+  void playDoctorDeathOverlay();
+  archiveDoctor(actor);
+});
 Hooks.on("createChatMessage", handleSoulRequest);

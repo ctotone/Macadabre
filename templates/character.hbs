@@ -1,20 +1,31 @@
 <div class="macadabre-page{{#if ally}} is-ally{{/if}}" data-autosave>
   <div class="macadabre-top">
     <div class="macadabre-portrait-block">
+      {{#if canOpenNotebook}}
+      <button type="button" class="macadabre-notebook" data-action="openNotebook"
+              aria-label="Carnet de notes" data-tooltip="Carnet de notes">
+        <img src="systems/macadabre/assets/fiche/icone-carnet.webp" alt="">
+      </button>
+      {{/if}}
       {{#if editable}}
         <button type="button" class="macadabre-portrait-window" data-action="editPortrait" aria-label="Changer le portrait de {{actorName}}">
           <img src="{{portrait}}" alt="">
         </button>
-        {{#unless ally}}
-          <button type="button" class="macadabre-doctor-death" data-action="declareDoctorDeath"
-                  aria-label="Déclarer la mort du Docteur" data-tooltip="Déclarer la mort du Docteur">
-            <img src="systems/macadabre/assets/fiche/icone-mort-docteur.webp" alt="">
-          </button>
-        {{/unless}}
       {{else}}
         <div class="macadabre-portrait-window">
           <img src="{{portrait}}" alt="Portrait de {{actorName}}">
         </div>
+      {{/if}}
+      {{#if canRevive}}
+        <button type="button" class="macadabre-doctor-death" data-action="reviveDoctor"
+                aria-label="Ramener le Docteur à la vie" data-tooltip="Ramener le Docteur à la vie">
+          <img src="systems/macadabre/assets/fiche/icone-mort-docteur.webp" alt="">
+        </button>
+      {{else if canDeclareDeath}}
+        <button type="button" class="macadabre-doctor-death" data-action="declareDoctorDeath"
+                aria-label="Déclarer la mort du Docteur" data-tooltip="Déclarer la mort du Docteur">
+          <img src="systems/macadabre/assets/fiche/icone-mort-docteur.webp" alt="">
+        </button>
       {{/if}}
     </div>
     <div class="macadabre-identity">
@@ -50,6 +61,18 @@
     </div>
   </div>
 
+  {{#if deadDoctor}}
+  <section class="macadabre-characteristics macadabre-epitaph" aria-label="Épitaphe">
+    <h2>Épitaphe du Docteur disparu</h2>
+    {{#if canRevive}}
+      <textarea rows="3" maxlength="500" aria-label="Épitaphe du Docteur disparu"
+                placeholder="Ci-gît…">{{epitaph}}</textarea>
+      <button type="button" title="Enregistrer l’épitaphe sur la fiche"><i class="fa-solid fa-feather" aria-hidden="true"></i> Graver</button>
+    {{else}}
+      <p>{{#if epitaph}}{{epitaph}}{{else}}Aucune inscription sur cette tombe.{{/if}}</p>
+    {{/if}}
+  </section>
+  {{else}}
   <section class="macadabre-characteristics" aria-label="Caractéristiques">
     <h2>Caractéristiques</h2>
     <div class="macadabre-scores">
@@ -89,6 +112,7 @@
     </div>
   </section>
 
+  {{/if}}
   <div class="macadabre-lists">
     {{#each groups}}
       <section>

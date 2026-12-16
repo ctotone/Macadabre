@@ -1,3 +1,8 @@
+.macadabre-share-type {
+  color: rgb(159 46 46);
+  text-decoration: underline;
+}
+
 .macadabre-chat-message, .macadabre-spirit-roll, .macadabre-entry, .macadabre-soul-overlay {
   --macadabre-chat-shadow: #100a08;
   --macadabre-chat-ribbon-ink: #f5dcb0;

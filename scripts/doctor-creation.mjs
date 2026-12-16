@@ -32,6 +32,14 @@ function itemData(type, value) {
   return { type, name, img: catalogItemImage(type, name), system: { description } };
 }
 
+export async function grantStandardGear(actor) {
+  const known = new Set(actor.items.contents.filter(item => item.type === "equipment").map(item => normalize(item.name)));
+  const missing = standardGear.map(value => itemData("equipment", value)).filter(item => !known.has(normalize(item.name)));
+  if (!missing.length) return;
+  const created = await actor.createEmbeddedDocuments("Item", missing);
+  if (created.length !== missing.length) throw new Error("Équipement initial incomplet.");
+}
+
 export function planDoctorCreation(system, items, dice, { replacement = false, distinguishingMark } = {}) {
   const updates = {};
   if (distinguishingMark && !system.distinguishingMark?.trim()) updates["system.distinguishingMark"] = distinguishingMark;

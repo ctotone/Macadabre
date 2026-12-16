@@ -22,7 +22,7 @@ const assetDirectory = new URL("../assets/animations/", import.meta.url);
 const volumeSetting = "soulOverlayVolume";
 const shown = new Set();
 const queue = [];
-let active = false;
+let active;
 
 Hooks.once("init", () => {
   game.settings.register("macadabre", volumeSetting, {
@@ -82,12 +82,14 @@ function setVisible(dialog, visible) {
   return Promise.allSettled(transitions.map(animation => animation.finished));
 }
 
-async function showOverlay({ id, effect }) {
+async function showOverlay(job) {
+  const { id, effect } = job;
   const { label, imageFile, soundFile } = illustrations[effect];
   const image = new Image();
   image.alt = "";
   image.src = new URL(imageFile, assetDirectory).href;
   const loaded = await image.decode().then(() => true, () => false);
+  if (job.interrupted) return;
   if (id && !isPublic(game.messages.get(id))) return;
 
   const dialog = document.createElement("dialog");
@@ -99,6 +101,17 @@ async function showOverlay({ id, effect }) {
   if (loaded) dismiss.append(image);
   else dismiss.textContent = label;
   dialog.append(dismiss);
+  if (game.user.isGM) {
+    const change = document.createElement("button");
+    change.className = "macadabre-change-animation";
+    change.type = "button";
+    change.textContent = "Changer d’animation";
+    change.onclick = event => {
+      event.stopPropagation();
+      void game.macadabre.openSoulOverlayPicker();
+    };
+    dialog.append(change);
+  }
   document.body.append(dialog);
 
   const listeners = new AbortController();
@@ -116,13 +129,17 @@ async function showOverlay({ id, effect }) {
         await setVisible(dialog, false);
         if (dialog.open) dialog.close();
       };
+      job.interrupt = () => {
+        dialog.classList.add("is-interrupted");
+        void close();
+      };
       dialog.addEventListener("click", close);
       dialog.addEventListener("cancel", event => {
         event.preventDefault();
         void close();
       });
       window.addEventListener("keydown", event => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || !dialog.contains(event.target)) return;
         event.preventDefault();
         event.stopPropagation();
         void close();
@@ -150,9 +167,8 @@ async function showOverlay({ id, effect }) {
 }
 
 async function showQueuedOverlays() {
-  active = true;
   while (queue.length) {
-    const job = queue.shift();
+    const job = active = queue.shift();
     try {
       await showOverlay(job);
     } catch (error) {
@@ -161,7 +177,7 @@ async function showQueuedOverlays() {
       job.resolve();
     }
   }
-  active = false;
+  active = null;
 }
 
 function enqueueOverlay(effect, id) {
@@ -175,7 +191,14 @@ export async function previewSoulOverlay(effect) {
   if (typeof effect !== "string" || !Object.hasOwn(illustrations, effect)) {
     throw new RangeError(`Illustration inconnue. Valeurs possibles : ${Object.keys(illustrations).join(", ")}.`);
   }
-  return enqueueOverlay(effect);
+  return new Promise(resolve => {
+    // Garder les conséquences de jets en attente, remplacer les choix MJ en rafale.
+    if (queue[0]?.manual) queue.shift().resolve();
+    queue.unshift({ effect, resolve, manual: true });
+    if (!active) return void showQueuedOverlays();
+    active.interrupted = true;
+    active.interrupt?.();
+  });
 }
 
 export function playDoctorDeathOverlay() {

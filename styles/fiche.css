@@ -102,7 +102,41 @@
   border: 0;
 }
 
-.macadabre-portrait-block .macadabre-doctor-death {
+.directory-item.folder.macadabre-cemetery {
+  margin-top: .75rem;
+  container-type: inline-size;
+  background-color: #360102;
+}
+
+.directory-item.folder.macadabre-cemetery > .subdirectory {
+  border-left-color: #360102 !important;
+}
+
+.directory-item.folder.macadabre-cemetery > header.folder-header {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 300 / 70;
+  flex: none;
+  padding: 0 3% 0 5%;
+  background: #360102 url("../assets/fiche/banniere-cimetiere.webp") center / cover no-repeat !important;
+  color: #ffebc5;
+  text-shadow: 0 2px 4px #160000;
+}
+
+.macadabre-cemetery > .folder-header > i { display: none; }
+.macadabre-cemetery > .folder-header > .folder-name {
+  font: bold 6cqi/1.1 Georgia, serif;
+  color: inherit;
+}
+.macadabre-cemetery > .folder-header > .create-button {
+  display: none !important;
+}
+
+.macadabre-portrait-block:has(.macadabre-notebook) { pointer-events: auto; }
+
+.macadabre-portrait-block :is(.macadabre-doctor-death, .macadabre-notebook) {
   position: absolute;
   z-index: 1;
   right: -3.1%;
@@ -119,14 +153,21 @@
   opacity: 0;
   pointer-events: none;
   transform: rotate(9deg);
+  transition: opacity 150ms ease;
 }
 
-.macadabre-portrait-block:is(:hover, :focus-within) .macadabre-doctor-death {
+.macadabre-portrait-block .macadabre-notebook {
+  left: -3%;
+  right: auto;
+  transform: rotate(-7deg);
+}
+
+.macadabre-portrait-block:is(:hover, :focus-within) :is(.macadabre-doctor-death, .macadabre-notebook) {
   opacity: 1;
   pointer-events: auto;
 }
 
-.macadabre-doctor-death img {
+:is(.macadabre-doctor-death, .macadabre-notebook) img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -247,6 +288,58 @@
   content: "";
   flex: 1;
   border-bottom: 1px solid var(--macadabre-sheet-gold);
+}
+
+.macadabre-epitaph { --epitaph-height: clamp(100px, 14cqi, 136px); }
+
+.macadabre-page .macadabre-epitaph :is(textarea, p) {
+  display: block;
+  box-sizing: border-box;
+  width: 84%;
+  margin: 8px auto;
+  height: var(--epitaph-height);
+  min-height: 0;
+  overflow: auto;
+  padding: 0 12px;
+  resize: none;
+  font: italic 18px/1.22 Georgia, serif;
+  color: #faebd3;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: linear-gradient(90deg, transparent, #20070466 20% 80%, transparent);
+  border: 0;
+  border-block: 1px solid var(--macadabre-sheet-gold-underline);
+}
+
+.macadabre-page .macadabre-epitaph p.epitaph-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  overflow: hidden;
+  margin: 0;
+  border: none;
+  pointer-events: none;
+}
+
+.macadabre-epitaph textarea::placeholder { color: var(--macadabre-sheet-gold); }
+
+.macadabre-epitaph > button {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 3px 18px;
+  background: #290c09a6;
+  border: 1px solid var(--macadabre-sheet-gold-underline);
+  color: var(--macadabre-sheet-gold);
+  font: 18px var(--macadabre-display-font);
+  letter-spacing: .06em;
+}
+
+.macadabre-epitaph > button:enabled:hover {
+  border-color: var(--macadabre-sheet-gold);
+  color: #fff3dc;
 }
 
 .macadabre-scores, .macadabre-lists {

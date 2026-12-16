@@ -16,6 +16,29 @@ dialog.macadabre-soul-overlay {
 
 .macadabre-soul-overlay[open] { display: grid; place-items: center; }
 
+dialog.macadabre-soul-overlay.is-interrupted,
+dialog.macadabre-soul-overlay.is-interrupted::backdrop {
+  transition-duration: 180ms;
+}
+
+dialog.macadabre-soul-overlay > button.macadabre-change-animation {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  bottom: 1rem;
+  padding: .6rem 1rem;
+  background: #1c100ee6;
+  border: 1px solid #dfbf8ea8;
+  border-radius: 4px;
+  color: #ffebc5;
+  font: 1rem Georgia, serif;
+  opacity: .65;
+}
+
+dialog.macadabre-soul-overlay > button.macadabre-change-animation:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
 .macadabre-soul-overlay,
 .macadabre-soul-overlay::backdrop {
   opacity: 0;
