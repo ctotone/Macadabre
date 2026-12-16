@@ -1,0 +1,71 @@
+<div class="mac-board">
+  <header>
+    <div><h2>Round {{round}}</h2><span>{{played}} / {{rows.length}} ont joué</span></div>
+    <label>Carrousel
+      <select aria-label="Visibilité du carrousel">
+        <option value="gm" {{#unless shared}}{{#unless hidden}}selected{{/unless}}{{/unless}}>Comtesse seule</option>
+        <option value="all" {{#if shared}}selected{{/if}}>Toute la table</option>
+        <option value="off" {{#if hidden}}selected{{/if}}>Masqué</option>
+      </select>
+    </label>
+    <button type="button" data-command="end" {{#unless rows.length}}disabled{{/unless}}>
+      <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Terminer
+    </button>
+  </header>
+  {{#if rows.length}}
+  <div class="mac-round-table">
+    <table aria-label="Résultats de l’affrontement">
+      <thead><tr>
+        <th>Participants</th>
+        {{#each rounds}}<th>R. {{this}}</th>{{/each}}
+        <th class="mac-totals">Bilan</th>
+      </tr></thead>
+      <tbody>
+      {{#each rows}}
+        <tr data-id="{{id}}">
+          <th scope="row"><div class="mac-participant">
+            <img src="{{img}}" alt=""><span title="{{name}}">{{name}}</span>
+            <button type="button" data-command="remove" title="Retirer {{name}}" aria-label="Retirer {{name}}">×</button>
+          </div></th>
+          {{#each cells}}
+          <td data-round="{{round}}" class="{{#if current}}mac-current{{/if}}">
+            {{#if absent}}
+              <span title="Pas encore en jeu">·</span>
+            {{else if editing}}
+              {{> encounterChoices}}
+            {{else if choice}}
+              <button type="button" data-command="edit" class="{{choice.value}}" title="{{choice.label}} · Corriger">{{choice.mark}}</button>
+            {{else}}
+              {{> encounterChoices}}
+            {{/if}}
+          </td>
+          {{/each}}
+          <td class="mac-totals">
+            <div class="mac-dots success" role="img" aria-label="Réussites : {{successes}}" title="Réussites : {{successes}}">
+              {{#each successDots}}<span class="{{#if this}}filled{{/if}}"></span>{{/each}}
+            </div>
+            <div class="mac-dots failure" role="img" aria-label="Échecs : {{failures}}" title="Échecs : {{failures}}">
+              {{#each failureDots}}<span class="{{#if this}}filled{{/if}}"></span>{{/each}}
+            </div>
+          </td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{/if}}
+  <div class="mac-drop">
+    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+    Glissez un Docteur ou un Allié dans la fenêtre
+  </div>
+  <footer>
+    <small>Cliquez sur un résultat pour le corriger.</small>
+  </footer>
+</div>
+{{#*inline "encounterChoices"}}
+  <div class="mac-choices">
+    {{#each @root.outcomes}}
+      <button type="button" data-command="mark" data-value="{{value}}" class="{{value}}" title="{{label}}" aria-label="{{label}}">{{mark}}</button>
+    {{/each}}
+  </div>
+{{/inline}}

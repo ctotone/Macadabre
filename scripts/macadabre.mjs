@@ -3,6 +3,7 @@ import {
 } from "./doctor-creation.mjs";
 import { openDoctorCreation } from "./doctor-creation-sheet.mjs";
 import { initializeD6Macro } from "./d6-hotbar.mjs";
+import { initializeEncounter } from "./encounter.mjs";
 import { catalogItemImage } from "./doctor-creation-data.mjs";
 import { creationTypes, openCompendiumApplication, readCreationReferences } from "./compendium-creation.mjs";
 import { rollCharacterCheck } from "./character-rolls.mjs";
@@ -68,6 +69,31 @@ const entryActions = {
 };
 
 class MacadabreActor extends foundry.documents.Actor {
+  static createDialog(data = {}, createOptions = {}, dialogOptions = {}, renderOptions = {}) {
+    if (dialogOptions.template || (data.type && data.type !== "character")
+      || (dialogOptions.types && !dialogOptions.types.includes("character"))) {
+      return super.createDialog(data, createOptions, dialogOptions, renderOptions);
+    }
+
+    // Foundry submits the selected sheet mode while both choices remain character Actors.
+    const { context, render } = dialogOptions;
+    return super.createDialog({ ...data, type: "character" }, createOptions, {
+      ...dialogOptions,
+      context: {
+        ...context, hasTypes: true, type: data.system?.mode === "ally" ? "ally" : "doctor",
+        types: [
+          { value: "doctor", label: game.i18n.localize("TYPES.Actor.character") },
+          { value: "ally", label: "Allié" }
+        ]
+      },
+      render(event, dialog) {
+        const select = dialog.element.querySelector('select[name="type"]');
+        if (select) select.name = "system.mode";
+        return render?.(event, dialog);
+      }
+    }, renderOptions);
+  }
+
   static getDefaultArtwork(actorData) {
     const artwork = super.getDefaultArtwork(actorData);
     if (actorData.type === "character") {
@@ -934,6 +960,7 @@ Hooks.once("ready", async () => {
   void refreshPortraits().catch(error => console.warn("Macadabre | Actualisation des portraits", error));
   await initializeAnimationMacro().catch(error => console.error("Macadabre | Installation de la macro d’animation", error));
   await initializeD6Macro().catch(error => console.error("Macadabre | Installation de la macro Lancer D6", error));
+  await initializeEncounter().catch(error => console.error("Macadabre | Console d’affrontement", error));
 });
 Hooks.on("preCreateItem", (item, data) => {
   if (data.img && data.img !== foundry.documents.Item.DEFAULT_ICON) return;

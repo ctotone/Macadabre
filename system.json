@@ -27,7 +27,8 @@
     "styles/entry.css",
     "styles/soul-overlay.css",
     "styles/doctor-creation.css",
-    "styles/interface.css"
+    "styles/interface.css",
+    "styles/encounter.css"
   ],
   "languages": [
     {
