@@ -1,4 +1,4 @@
-import { addParticipant, newEncounter, outcomes, recordResult, removeParticipant, roundView, tableView } from "./encounter-data.mjs";
+import { addParticipant, advanceRound, newEncounter, outcomes, recordResult, removeParticipant, roundView, tableView } from "./encounter-data.mjs";
 
 const { ApplicationV2, DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const scope = "macadabre";
@@ -7,25 +7,15 @@ const shared = () => game.settings.get(scope, "encounterRound");
 let panel;
 let carousel;
 let pending = Promise.resolve();
-let transition;
-let displayTimer;
 
 function displayRound(view) {
-  clearTimeout(displayTimer);
   carousel?.remove();
   if (!view?.portraits?.length) return;
-  if (view.until) {
-    const reset = () => displayRound({ round: view.round + 1,
-      portraits: view.portraits.map(({ name, img }) => ({ name, img, result: null })) });
-    const delay = view.until - game.time.serverTime;
-    if (delay <= 0) return reset();
-    displayTimer = setTimeout(reset, delay);
-  }
   const top = document.getElementById("ui-top");
   if (!top) return;
   const bar = carousel = document.createElement("section");
   bar.className = "macadabre-round";
-  bar.setAttribute("aria-label", "Présences du round");
+  bar.setAttribute("aria-label", "Présences du tour");
   const strip = document.createElement("div");
   strip.className = "mac-round-strip";
   strip.tabIndex = 0;
@@ -50,18 +40,8 @@ function displayRound(view) {
   top.append(bar);
 }
 
-async function publish(state, completed = false) {
-  clearTimeout(transition);
+async function publish(state) {
   const view = roundView(state);
-  // Leave the final action visible briefly. A new action supersedes this pause.
-  if (completed && state.visibility !== "off") {
-    view.until = game.time.serverTime + 2200;
-    transition = setTimeout(() => {
-      pending = pending.then(() => {
-        if (game.user.isActiveGM) return publish(read());
-      }).catch(error => console.error("Macadabre | Carrousel", error));
-    }, 2200);
-  }
   displayRound(state.visibility === "off" ? null : view);
   const broadcast = state.visibility === "all" ? view : {};
   if (JSON.stringify(broadcast) !== JSON.stringify(shared())) {
@@ -73,12 +53,10 @@ function update(change) {
   pending = pending.then(async () => {
     if (!game.user.isActiveGM) return;
     const state = foundry.utils.deepClone(read());
-    const round = state.round;
     if (change(state) === false) return;
     await game.settings.set(scope, "encounter", state);
     if (panel?.rendered) await panel.render();
-    if (state.round === round + 1) await publish({ ...state, round }, true);
-    else await publish(state);
+    await publish(state);
   }).catch(error => {
     console.error("Macadabre | Affrontement", error);
     ui.notifications.error("Vérifiez la console et le carrousel. " + error.message);
@@ -98,6 +76,19 @@ Hooks.once("init", () => {
   };
 });
 
+Hooks.on("getSceneControlButtons", controls => {
+  const tools = controls.tokens?.tools;
+  if (!tools || !game.user.isActiveGM) return;
+  tools.macadabreEncounter = {
+    name: "macadabreEncounter",
+    title: "Affrontement Macadabre",
+    icon: "macadabre-encounter-tool",
+    order: Math.max(0, ...Object.values(tools).map(tool => tool.order ?? 0)) + 1,
+    button: true,
+    onChange: () => game.macadabre.openEncounter()
+  };
+});
+
 class EncounterPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "macadabre-encounter", classes: ["macadabre-encounter"],
@@ -108,7 +99,7 @@ class EncounterPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     board: { template: "systems/macadabre/templates/encounter.hbs", scrollable: [".mac-round-table"] }
   };
   #editing;
-  #round;
+  #lastColumn;
 
   async _prepareContext() {
     return tableView(read(), this.#editing);
@@ -118,8 +109,9 @@ class EncounterPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options);
     const board = this.element.querySelector(".mac-board");
     const scroll = board.querySelector(".mac-round-table");
-    if (scroll && this.#round !== context.round) scroll.scrollLeft = scroll.scrollWidth;
-    this.#round = context.round;
+    const lastColumn = context.nextRound ?? context.round;
+    if (scroll && this.#lastColumn !== lastColumn) scroll.scrollLeft = scroll.scrollWidth;
+    this.#lastColumn = lastColumn;
     board.ondragover = event => {
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
@@ -151,12 +143,18 @@ class EncounterPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       const id = button.closest("tr")?.dataset.id;
       const round = Number(button.closest("td")?.dataset.round);
       const { command, value } = button.dataset;
-      if (command === "edit") {
+      if (command === "clear") {
+        this.#editing = undefined;
+        void update(state => recordResult(state, id, round, null));
+      } else if (command === "edit") {
         this.#editing = { id, round };
         void this.render();
       } else if (command === "mark") {
         this.#editing = undefined;
         void update(state => recordResult(state, id, round, value));
+      } else if (command === "next") {
+        this.#editing = undefined;
+        void update(state => advanceRound(state, round));
       } else if (command === "end" || command === "remove") {
         void this.#confirmRemoval(id);
       }

@@ -3,6 +3,7 @@ import { catalogItemImage, specializations, standardGear, tables } from "./docto
 const creationFlag = "doctorCreation";
 export const doctorCreationDraftFlag = "doctorCreationDraft";
 export const animalKinds = ["Chiens", "Corbeaux", "Rats"];
+const standardGearNames = new Set(standardGear.map(value => normalize(Array.isArray(value) ? value[0] : value)));
 const resetFields = [
   { field: "distinguishingMark", label: "Signe particulier", empty: "" },
   ...tables.map(({ field, label }) => ({ field, label, empty: "" })),
@@ -42,25 +43,23 @@ export async function grantStandardGear(actor) {
 
 export function planDoctorCreation(system, items, dice, { replacement = false, distinguishingMark } = {}) {
   const updates = {};
-  if (distinguishingMark && !system.distinguishingMark?.trim()) updates["system.distinguishingMark"] = distinguishingMark;
+  if (distinguishingMark?.trim()) updates["system.distinguishingMark"] = distinguishingMark;
   const rules = {};
   const rows = tables.map(({ field, label, faces, entries }, index) => {
     const die = dice[index];
     const face = faces[die - 1];
     const result = entries ? entries[face]?.name : face?.name ?? face;
-    const existing = system[field]?.trim() ?? "";
-    const value = existing || result;
-    if (!existing && result) updates[`system.${field}`] = result;
-    if (entries && value) rules[field] = Object.values(entries).find(entry => normalize(entry.name) === normalize(value));
-    const detail = describeDoctorCreationResult(field, value);
-    return { index, label, die, result, existing, detail };
+    if (result) updates[`system.${field}`] = result;
+    if (entries && result) rules[field] = entries[face];
+    const detail = describeDoctorCreationResult(field, result);
+    return { index, label, die, result, detail };
   });
 
   if (rules.profile) {
     const { soul, body, mind } = rules.profile;
     const bodyMax = body - (replacement ? 1 : 0);
-    for (const [field, value] of Object.entries({ soul, body: system.bodyMax ?? bodyMax, bodyMax, mind })) {
-      if (system[field] === null) updates[`system.${field}`] = value;
+    for (const [field, value] of Object.entries({ soul, body: bodyMax, bodyMax, mind })) {
+      updates[`system.${field}`] = value;
     }
   }
 
@@ -88,7 +87,9 @@ export function planDoctorCreation(system, items, dice, { replacement = false, d
   const animalAbility = rules.specialization === specializations.animalHandler
     ? additions.find(entry => entry.type === "ability" && entry.name === specializations.animalHandler.ability[0])
     : undefined;
-  return { updates, rows, additions, animalAbility };
+  // Détecter aussi les modifications de la fiche depuis l’aperçu.
+  const before = Object.fromEntries(Object.keys(updates).map(path => [path, system[path.slice("system.".length)]]));
+  return { updates, rows, additions, animalAbility, before };
 }
 
 export function canCreateDoctor(actor) {
@@ -185,6 +186,7 @@ export function planDoctorCreationReset(actor) {
   const recorded = new Map(provenance?.items.map(entry => [entry.id, entry.source]));
   const items = actor.items.contents.flatMap(item => {
     if (!Object.hasOwn(entryLabels, item.type)) return [];
+    if (item.type === "equipment" && standardGearNames.has(normalize(item.name))) return [];
     const source = itemSnapshot(item);
     const saved = recorded.get(item.id);
     const checked = saved && foundry.utils.equals(saved, source);

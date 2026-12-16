@@ -1,6 +1,6 @@
 <div class="mac-board">
   <header>
-    <div><h2>Round {{round}}</h2><span>{{played}} / {{rows.length}} ont joué</span></div>
+    <div><h2>Tour {{round}}</h2><span>{{played}} / {{rows.length}} ont joué</span></div>
     <label>Carrousel
       <select aria-label="Visibilité du carrousel">
         <option value="gm" {{#unless shared}}{{#unless hidden}}selected{{/unless}}{{/unless}}>Comtesse seule</option>
@@ -17,7 +17,8 @@
     <table aria-label="Résultats de l’affrontement">
       <thead><tr>
         <th>Participants</th>
-        {{#each rounds}}<th>R. {{this}}</th>{{/each}}
+        {{#each rounds}}<th>Tour {{this}}</th>{{/each}}
+        {{#if nextRound}}<th>Tour {{nextRound}}</th>{{/if}}
         <th class="mac-totals">Bilan</th>
       </tr></thead>
       <tbody>
@@ -34,12 +35,19 @@
             {{else if editing}}
               {{> encounterChoices}}
             {{else if choice}}
-              <button type="button" data-command="edit" class="{{choice.value}}" title="{{choice.label}} · Corriger">{{choice.mark}}</button>
+              <button type="button" data-command="{{#if current}}clear{{else}}edit{{/if}}" class="{{choice.value}}" title="{{choice.label}} · {{#if current}}Annuler{{else}}Corriger{{/if}}">{{choice.mark}}</button>
             {{else}}
               {{> encounterChoices}}
             {{/if}}
           </td>
           {{/each}}
+          {{#if @first}}
+            {{#if @root.nextRound}}
+              <td class="mac-next" rowspan="{{@root.rows.length}}" data-round="{{@root.nextRound}}">
+                <button type="button" data-command="next">Passer au tour suivant</button>
+              </td>
+            {{/if}}
+          {{/if}}
           <td class="mac-totals">
             <div class="mac-dots success" role="img" aria-label="Réussites : {{successes}}" title="Réussites : {{successes}}">
               {{#each successDots}}<span class="{{#if this}}filled{{/if}}"></span>{{/each}}
@@ -59,7 +67,7 @@
     Glissez un Docteur ou un Allié dans la fenêtre
   </div>
   <footer>
-    <small>Cliquez sur un résultat pour le corriger.</small>
+    <small>Cliquez sur un résultat pour l’annuler au tour en cours ou le corriger aux tours précédents.</small>
   </footer>
 </div>
 {{#*inline "encounterChoices"}}

@@ -1,5 +1,15 @@
 # Changelog — Macadabre
 
+## 1.3.0
+
+- **Affrontement** — Une nouvelle fenêtre permet à la Comtesse d’enregistrer les réussites et les échecs du groupe au fil des tours et de suivre facilement l’évolution du combat.
+- **Cimetière** — Les Docteurs décédés rejoignent le **Cimetière des Docteurs**. Vous pouvez écrire leur épitaphe ou les ramener à la vie.
+- **Carnet** — Chaque joueur dispose d’un carnet privé sur la fiche du Docteur. Ses notes restent accessibles après le décès du personnage.
+- **Chat** — Glissez une capacité, une compétence ou un équipement de la fiche vers le chat pour le partager avec toute la table.
+- **Portraits** — De nouveaux portraits sont disponibles pour les Docteurs.
+- **Animations** — La Comtesse peut changer d’animation pendant la lecture.
+- **Création** — La réinitialisation conserve l’équipement de base. Lors d’une nouvelle création, les tirages remplacent les anciennes valeurs de la fiche et les caractéristiques sont recalculées.
+
 ## 1.2.1
 
 - À la première connexion après la mise à jour, la macro **Lancer D6** rejoint la première case libre de la première page des joueurs. Pour la Comtesse, elle se place en case 2, après **Animations Macadabre**, ou dans la prochaine case libre de cette page.

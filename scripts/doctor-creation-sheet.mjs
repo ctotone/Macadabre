@@ -60,9 +60,8 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       ...await super._prepareContext(options),
       actorName: this.#editedName ?? this.#draft.doctorName ?? actor.name,
-      existingMark,
-      mark: existingMark || this.#draft.distinguishingMark,
-      markRoll: existingMark || locked ? null : this.#draft.markRoll,
+      mark: this.#draft.distinguishingMark || existingMark,
+      markRoll: locked ? null : this.#draft.markRoll,
       portrait: actor.img,
       locked,
       animalsLocked,
@@ -150,13 +149,12 @@ class DoctorCreationSheet extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #rollMark(_event, target) {
-    if (this.#actor.system.distinguishingMark?.trim()) return;
     await this.#editDraft(async () => ({ markRoll: await rollInspiration(inspirationTables.mark) }), target);
   }
 
   static async #chooseMark(_event, target) {
     const distinguishingMark = this.#draft.markRoll?.choices[Number(target.dataset.index)];
-    if (!distinguishingMark || this.#actor.system.distinguishingMark?.trim()) return;
+    if (!distinguishingMark) return;
     await this.#editDraft({ distinguishingMark, markRoll: null }, target);
   }
 

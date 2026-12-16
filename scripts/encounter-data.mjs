@@ -15,22 +15,28 @@ export function addParticipant(state, actor) {
   return true;
 }
 
-function advance(state) {
-  if (state.rows.length && state.rows.every(row => row.results[state.round - row.start])) state.round++;
+function roundComplete(state) {
+  return state.rows.length > 0 && state.rows.every(row => row.results[state.round - row.start]);
+}
+
+export function advanceRound(state, nextRound) {
+  if (nextRound !== state.round + 1 || !roundComplete(state)) return false;
+  state.round = nextRound;
+  return true;
 }
 
 export function removeParticipant(state, id) {
   state.rows = state.rows.filter(row => row.id !== id);
   if (!state.rows.length) state.round = 1;
-  else advance(state);
 }
 
 export function recordResult(state, id, round, value) {
   const row = state.rows.find(entry => entry.id === id);
   if (!row || !Number.isInteger(round) || round < row.start || round > state.round) return false;
-  if (!outcomes.some(choice => choice.value === value)) return false;
+  if (value === null) {
+    if (round !== state.round || !row.results[round - row.start]) return false;
+  } else if (!outcomes.some(choice => choice.value === value)) return false;
   row.results[round - row.start] = value;
-  advance(state);
   return true;
 }
 
@@ -57,6 +63,7 @@ export function tableView(state, editing) {
     return { ...row, cells, successes, failures, successDots: scoreDots(successes), failureDots: scoreDots(failures) };
   });
   return { rows, rounds, outcomes, round: state.round,
+    nextRound: roundComplete(state) ? state.round + 1 : null,
     played: rows.filter(row => row.cells.at(-1).choice).length,
     shared: state.visibility === "all", hidden: state.visibility === "off" };
 }

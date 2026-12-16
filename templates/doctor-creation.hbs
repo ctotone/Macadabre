@@ -46,22 +46,19 @@
                   <div aria-live="polite">
                     {{#if detail}}
                       <details class="macadabre-creation-roll-detail">
-                        <summary><strong>{{#if existing}}{{existing}}{{else}}{{result}}{{/if}}</strong></summary>
+                        <summary><strong>{{result}}</strong></summary>
                         <p>{{detail}}</p>
                       </details>
                     {{else}}
-                      {{#if existing}}<strong>{{existing}}</strong>{{else}}
-                        {{#if result}}<strong>{{result}}</strong>{{else}}<span>—</span>{{/if}}
-                      {{/if}}
+                      {{#if result}}<strong>{{result}}</strong>{{else}}<span>—</span>{{/if}}
                     {{/if}}
-                    {{#if existing}}{{#if result}}<small>Tirage {{result}} · champ déjà renseigné</small>{{/if}}{{/if}}
                   </div>
                 </div>
               </li>
             {{/each}}
             <li>
               <button type="button" data-action="rollMark" aria-label="Tirer un signe particulier (2d6)"
-                      {{#if existingMark}}disabled{{else}}{{#if locked}}disabled{{/if}}{{/if}}>
+                      {{#if locked}}disabled{{/if}}>
                 {{#if markRoll}}{{markRoll.total}}{{else}}<i class="fa-solid fa-dice" aria-hidden="true"></i>{{/if}}
               </button>
               <div aria-live="polite">
